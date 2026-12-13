@@ -29,12 +29,26 @@ export async function fetchPurchaseData(path) {
   return payload.data;
 }
 
+const packagingUnits = new Map([
+  ['goi-qua-hop', '1 hộp'], ['goi-qua-no', '1 chiếc'], ['goi-qua-thiep', '1 tấm'],
+]);
+
+function displayProduct(product) {
+  if (!/^(VT|GQ)-[0-9]{3}$/.test(product?.id)) return product;
+  const image = !product.image || product.image.endsWith('/logo.png')
+    ? 'images/product-' + product.id.toLowerCase() + '.png' : product.image;
+  const unit = packagingUnits.get(product.category);
+  if (!unit) return { ...product, image };
+  const variants = product.variants.map(variant =>
+    !variant.name?.trim() || variant.name.trim() === 'Mặc định' ? { ...variant, name:unit } : variant);
+  return { ...product, image, variants };
+}
+
 export async function fetchPurchaseCatalog() {
-  if (usesSampleCatalog()) {
-    const { sampleCatalog } = await import('./sample-catalog.js');
-    return sampleCatalog;
-  }
-  return fetchPurchaseData(new URL('../api/products', import.meta.url));
+  const products = usesSampleCatalog()
+    ? (await import('./sample-catalog.js')).sampleCatalog
+    : await fetchPurchaseData(new URL('../api/products', import.meta.url));
+  return products.map(displayProduct);
 }
 
 export function getPurchaseItem({ productId, variantId }) {

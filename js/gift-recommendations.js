@@ -74,3 +74,34 @@ export function recommendGiftSets({ minimum, maximum, count }, variants, previou
   collect(0, count, 0);
   return [...fresh,...repeated].slice(0,suggestionLimit);
 }
+
+// Tính theo cả đơn. Chừa đủ cho lựa chọn đắt nhất từng nhóm, chưa thêm vào giỏ.
+export function rankedGifts({minimum, maximum, count, sets = 1}, variants, groups) {
+  if (![minimum,maximum,count,sets].every(n => Number.isSafeInteger(n) && n > 0)
+      || minimum >= maximum || count > 6) return [];
+  const cost = p => saleAmount(p.price, p.promotionPercent);
+  const reserve = groups.reduce((sum, group) => sum + Math.max(0, ...group
+    .filter(p => p.stockDemo >= sets).map(cost)), 0);
+  const products = variants.filter(p => isGiftProduct(p) && Number.isSafeInteger(p.price) && p.price > 0 && p.stockDemo >= sets)
+    .sort((a,b) => cost(b) - cost(a));
+  const results = [];
+  const items = [];
+  function visit(start, left, total) {
+    if ((total + reserve) * sets >= maximum) return;
+    if (!left) {
+      if (Number.isSafeInteger(total * sets) && total * sets >= minimum) results.push({items: [...items], unitTotal: total, reserve});
+      return;
+    }
+    if (!products[start] || (total + left * cost(products[start])) * sets < minimum) return;
+    for (let i = start; i < products.length; i++) {
+      const product = products[i];
+      for (let quantity = 1; quantity <= left && quantity * sets <= product.stockDemo; quantity++) {
+        items.push({productId:product.id, variantId:product.variantId, quantity});
+        visit(i + 1, left - quantity, total + saleAmount(product.price * quantity, product.promotionPercent));
+        items.pop();
+      }
+    }
+  }
+  visit(0,count,0);
+  return results.sort((a,b) => b.unitTotal - a.unitTotal || b.items.length - a.items.length);
+}

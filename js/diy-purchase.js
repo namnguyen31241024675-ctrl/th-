@@ -16,6 +16,24 @@ function materialQuantity(item) {
     return isMeasuredYarn(item.product) ? Math.max(item.quantity, minMeasuredYarnUnits) : item.quantity;
 }
 
+export function materialPhoto(product) {
+    const image = document.createElement('img');
+    image.className = 'material-photo';
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const id = product.id ?? product.productId;
+    const local = /^(VT|GQ)-\d{3}$/.test(id) ? 'images/product-' + id.toLowerCase() + '.png' : '';
+    const src = product.image && !product.image.endsWith('/logo.png') ? product.image : local;
+    if (src) image.src = src;
+    else image.hidden = true;
+    image.onerror = () => {
+        if (local && image.getAttribute('src') !== local) image.src = local;
+        else image.hidden = true;
+    };
+    return image;
+}
+
 function makeMaterialOption(item) {
     const product = item.product;
     const measured = isMeasuredYarn(product);
@@ -47,7 +65,7 @@ function makeMaterialOption(item) {
     const price = document.createElement('span');
     price.className = 'diy-material-price';
     price.textContent = product ? formatPrice(amount) : '';
-    label.append(checkbox, details, price);
+    label.append(checkbox, materialPhoto(product ?? item), details, price);
     return { label, checkbox, amount, item, purchaseQuantity, variantId: product?.variantId };
 }
 

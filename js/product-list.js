@@ -1,7 +1,7 @@
 import { formatPrice, getProductDetailUrl } from './product-utils.js';
-import { getDefaultMaterials } from './diy-purchase.js';
+import { getDefaultMaterials, materialPhoto } from './diy-purchase.js';
 import { buyNowUrl } from './buy-now.js';
-import { groupRetailYarn, isYarn, yarnPackSizes, yarnRollGrams } from './yarn.js';
+import { groupRetailYarn, isYarn, yarnRollGrams } from './yarn.js';
 import { renderPrice, saleAmount } from './promotion-price.js';
 
 function makeAddButton(product, cartReady) {
@@ -165,6 +165,23 @@ export function renderProducts(list, {
   return list.length;
 }
 
+function materialLinks(card, title, photo, sampleMode) {
+  const imageLink = document.createElement('a');
+  imageLink.className = 'material-image-link';
+  imageLink.append(photo);
+  card.append(imageLink);
+  const nameLink = document.createElement('a');
+  nameLink.textContent = title.textContent;
+  title.replaceChildren(nameLink);
+  return (product, variantId) => {
+    const params = new URLSearchParams({id:product.id});
+    if (variantId) params.set('variant',variantId);
+    if (sampleMode) params.set('catalog','static');
+    imageLink.href = nameLink.href = './product-detail.html?' + params;
+    imageLink.setAttribute('aria-label','Xem chi tiết ' + product.name);
+  };
+}
+
 function materialCard(name, caption) {
   const card = document.createElement('article');
   card.className = 'product-card material-card';
@@ -182,83 +199,45 @@ function materialCard(name, caption) {
   stock.className = 'product-card-stock';
   content.append(category, title);
   card.append(content);
-  return { card, content, price, stock };
+  return { card, content, price, stock, title };
 }
 
-function materialChoice(labelText, options) {
-  const label = document.createElement('label');
-  label.className = 'product-filter-field';
-  label.append(labelText);
-  const select = document.createElement('select');
-  for (const [value, caption] of options) select.add(new Option(caption, value));
-  label.append(select);
-  return { label, select };
+function yarnCard(name, colors, sampleMode) {
+  const { card, content, price, stock, title } = materialCard(`Len ${name}`, 'Len sợi');
+  const rolls = colors.flatMap(product => product.variants
+    .filter(v => yarnRollGrams(v.id))
+    .map(v => ({ product, variant:v, amount:saleAmount(v.price, product.promotionPercent) })))
+    .sort((a,b) => a.amount - b.amount);
+  const available = rolls.filter(r => r.variant.stockQuantity > 0);
+  const { product, variant, amount } = available[0] ?? rolls[0];
+  const unit = document.createElement('p');
+  unit.textContent = `${colors.length} màu · ${new Set(rolls.map(r => yarnRollGrams(r.variant.id))).size} cỡ cuộn`;
+  price.textContent = `Từ ${formatPrice(amount)} / cuộn`;
+  stock.textContent = available.length ? 'Còn hàng' : 'Hết hàng';
+  materialLinks(card, title, materialPhoto(product), sampleMode)(product, variant.id);
+  const link = document.createElement('a');
+  link.href = title.children[0].href;
+  link.className = 'button button-primary';
+  link.textContent = 'Chọn màu và cỡ';
+  content.append(unit, price, stock, link);
+  return { element:card, price:amount, name:`Len ${name}` };
 }
-
-function yarnCard(name, colors, cartReady) {
-  const { card, content, price, stock } = materialCard(`Len ${name}`, 'Len sợi');
-  const color = materialChoice('Màu len', colors.map(product => [product.id, product.color || product.name]));
-  const size = materialChoice('Cỡ cuộn', []);
-  const choices = document.createElement('div');
-  choices.className = 'material-card-choices';
-  choices.append(color.label, size.label);
-  const button = makeAddButton(colors[0], cartReady);
-  price.setAttribute('aria-live', 'polite');
-  stock.setAttribute('aria-live', 'polite');
-  content.append(choices, price, stock, button);
-
-  const selectedColor = () => colors.find(product => product.id === color.select.value);
-
-  function updateRoll() {
-    const product = selectedColor();
-    const variant = product.variants.find(option => option.id === size.select.value);
-    const available = variant.stockQuantity > 0;
-    renderPrice(price, variant.price, product.promotionPercent);
-    price.append(' / cuộn');
-    stock.textContent = available ? `Còn ${variant.stockQuantity} cuộn` : 'Hết hàng';
-    button.dataset.addProduct = product.id;
-    button.dataset.variantId = variant.id;
-    button.disabled = !cartReady || !available;
-    button.textContent = available ? 'Thêm vào giỏ' : 'Hết hàng';
-    button.setAttribute('aria-label', available
-      ? `Thêm cuộn ${yarnRollGrams(variant.id)} g ${product.name} vào giỏ` : 'Hết hàng');
-  }
-
-  function updateSizes() {
-    const priorSize = yarnRollGrams(size.select.value);
-    const rolls = new Map(selectedColor().variants.map(variant => [yarnRollGrams(variant.id), variant]));
-    size.select.replaceChildren();
-    for (const grams of yarnPackSizes) {
-      const roll = rolls.get(grams);
-      if (roll) size.select.add(new Option(`${grams} g${roll.stockQuantity ? '' : ' · Hết hàng'}`, roll.id));
-    }
-    if (rolls.has(priorSize) && priorSize) size.select.value = rolls.get(priorSize).id;
-    updateRoll();
-  }
-
-  color.select.addEventListener('change', updateSizes);
-  size.select.addEventListener('change', updateRoll);
-  updateSizes();
-  return card;
-}
-
-export function renderMaterials(list, { cartReady = false, sort = 'default' } = {}) {
+export function renderMaterials(list, { cartReady = false, sampleMode = false, sort = 'default' } = {}) {
   const container = document.querySelector('[data-products-list]');
   const count = document.querySelector('[data-products-count]');
   const fragment = document.createDocumentFragment();
   const cards = [];
   for (const [name, colors] of groupRetailYarn(list)) {
-    const price = Math.min(...colors.flatMap(product => product.variants
-      .filter(variant => yarnRollGrams(variant.id)).map(variant => saleAmount(variant.price, product.promotionPercent))));
-    cards.push({ element: yarnCard(name, colors, cartReady), price, name: `Len ${name}` });
+    cards.push(yarnCard(name, colors, sampleMode));
   }
 
   for (const product of list.filter(product => !isYarn(product))) {
-    const { card, content, price, stock } = materialCard(product.name, product.id + ' · ' + product.categoryLabel);
+    const { card, content, price, stock, title } = materialCard(product.name, product.id + ' · ' + product.categoryLabel);
     const unit = document.createElement('p');
     unit.textContent = product.saleUnit;
     renderPrice(price, product.price, product.promotionPercent);
     stock.textContent = product.stockDemo > 0 ? `Tồn kho ${product.stockDemo}` : 'Hết hàng';
+    materialLinks(card, title, materialPhoto(product), sampleMode)(product);
     content.append(unit, price, stock, makeAddButton(product, cartReady));
     cards.push({ element: card, price: product.salePrice ?? product.price, name: product.name });
   }

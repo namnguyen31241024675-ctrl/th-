@@ -1471,3 +1471,79 @@ One palm-size, handmade crochet drawstring pouch for earbuds. Densely crocheted 
   mở Đặt làm. Codex dùng bản mẫu từ danh mục công khai cho hai nhóm hàng,
   bỏ khối lặp và chuyển các đường dẫn cũ đến trang trong thư mục `pages/`.
 - Đã kiểm tra danh sách, bộ lọc và thao tác thêm giỏ bằng bộ kiểm thử Node.
+
+### 13/12/2026 – Nam · Chi tiết sản phẩm M5
+- Công cụ: Codex, bản xuất Google Stitch và Chrome.
+- Yêu cầu: tích hợp bản xem trước đã chốt vào trang chi tiết, giữ luồng mua thành phẩm và nguyên liệu, đổi chế độ tại chỗ, xem ảnh phóng to và thêm chuyển động.
+- Kết quả: cập nhật product-detail.html, css/style.css và js/product-detail.js. Giữ dữ liệu sản phẩm, giá, tồn kho và xử lý giỏ hàng hiện có.
+- Kiểm tra tự động: 46 bài kiểm thử Node đạt. Đã thử trên localhost với KC-001, TL-001, HL-002 và KC-004. Chưa thực hiện đặt hàng hoặc thanh toán thật.
+
+### Nam · Chọn quà desktop
+- Công cụ sử dụng gồm Codex và bản xuất Stitch.
+- Nam yêu cầu ghép bản Chọn quà đã duyệt, dự trù gói đắt nhất và chỉ thu phí khi chọn.
+- Tích hợp trên gift-builder.html, css/style.css, js/gift-builder.js, js/gift-recommendations.js và bổ sung kiểm thử trong tests/gift-recommendations.test.mjs. Dùng danh mục, kho và giỏ hiện có.
+- Kiểm tra bằng Node và Chrome trên localhost. 48 bài kiểm thử đạt. Đã thử chuyển bộ, chọn hộp, nơ, thiệp, tăng số bộ và đối chiếu tổng 497.500 đ trong giỏ thử. Chưa đặt hàng.
+
+### Nam · Rà soát Chi tiết sản phẩm và Chọn quà
+- Dùng Codex và Chrome theo yêu cầu hoàn thiện hai trang desktop. Bổ sung ảnh gốc VT-003 đến VT-007 và VT-016 đến VT-021 khi danh mục dùng logo. Điều chỉnh thông tin bảo quản, điều hướng ảnh và khôi phục bộ đang chỉnh khi quay lại.
+- Rà soát dự trù chi phí gói, tồn kho, số món, các bộ đã lưu và bố cục. Các thay đổi nằm trong js/product-detail.js, js/gift-builder.js, js/gift-recommendations.js, css/style.css, tests/gift-recommendations.test.mjs và thư mục images.
+- 50 kiểm thử Node đạt. Chrome đã mở 42 mã, gồm 26 trang chi tiết có ảnh riêng và 16 mã chuyển về danh sách. Thử thêm thành phẩm, nguyên liệu và bộ quà vào giỏ riêng, nhân bản, xóa bản sao thử và quay về đúng bộ cùng ba gợi ý. Không tạo đơn hàng.
+
+### Nam · Ảnh vật tư và thông tin sản phẩm
+- Codex bổ sung ảnh trong phần Mua nguyên liệu và danh sách vật tư, dùng 11 ảnh đã có và thêm 10 ảnh len, 6 ảnh gói quà. Giữ nội dung bảo quản luôn hiện, minh họa các màu đã khai báo, hiển thị tối đa 4 món đã xem gần nhất ngoài món đang mở.
+- Các file gồm product-detail.html, js/product-detail.js, js/diy-purchase.js, js/product-list.js, js/product-shelf.js, css/style.css và ảnh trong images.
+- 50 kiểm thử Node đạt. Chrome tải đủ ảnh 18 thẻ vật tư, kiểm tra phần nguyên liệu KC-002 và thứ tự 4 món sau khi mở 5 mã.
+
+### Nam · Trang chi tiết vật tư và dụng cụ
+- Theo yêu cầu của Nam, Codex nối ảnh và tên vật tư tới trang chi tiết mua trực tiếp, bỏ lựa chọn mua nguyên liệu cho các mã VT và GQ. Len giữ màu và cỡ cuộn đã chọn.
+- Cập nhật js/product-list.js, js/product-detail.js, js/product-shelf.js, css/style.css và tests/products-page.test.mjs.
+- 51 kiểm thử Node đạt. Chrome kiểm tra tên, ảnh và nút giỏ hàng trên 42 mã, thử thêm len hồng 50 g và hộp kraft vào giỏ.
+
+### Nam · Màu sắc và gợi ý vật tư
+- Codex sửa js/product-detail.js để hiện màu theo ảnh khi thiếu dữ liệu và gợi ý sản phẩm cùng nhóm cho vật tư, dụng cụ và đồ gói quà.
+- Chrome xác nhận 27 mã có mẫu màu và gợi ý. 51 kiểm thử Node đạt.
+
+### Nam · Ba thẻ gợi ý
+- Codex chỉnh js/product-detail.js để giới hạn ba gợi ý và bổ sung phụ liệu nếu nhóm dụng cụ thiếu món. Chrome xác nhận VT-005 đến VT-007 và KC-001 cùng hiển thị ba thẻ rộng 389 px ở màn hình 1440 px. 51 kiểm thử đạt.
+
+### Nam · Cân cột thông tin mua lẻ
+- Codex sửa css/style.css để tăng cỡ tên và phân bố nội dung theo chiều cao gallery từ 961 px. Kiểm tra Chrome với VT-007, VT-016 và VT-002 ở chiều rộng 1019 và 1440 px.
+
+### Nam · Thu gọn danh sách và tăng cỡ chữ mua lẻ
+- Codex sửa js/product-list.js, css/style.css và tests/products-page.test.mjs. Thẻ len dẫn tới trang chọn màu và cỡ. Phần mua lẻ tăng cỡ tên, giá, số lượng và nút mua, bỏ giãn tự động.
+- 51 kiểm thử đạt. Chrome kiểm tra hàng vật tư, liên kết tới 10 màu len và VT-007 ở chiều rộng 1019 px.
+
+### Nam · Đổi màu len tại chỗ và căn cụm mua lẻ
+- Codex sửa js/product-detail.js, js/product-reviews.js và css/style.css. Giữ góc ảnh, cỡ cuộn khi đổi màu, đồng bộ đánh giá và căn cụm mua theo hàng ảnh nhỏ.
+- Chrome 1019 px kiểm tra 10 màu không tải lại trang hay dịch hàng chọn màu, giỏ nhận đúng cuộn hồng 50 g và kiểm tra bố cục VT-007. 51 kiểm thử Node đạt.
+
+### Nam · Tăng cỡ chữ thông tin vật tư
+- Codex sửa css/style.css, bỏ giãn theo chiều cao ảnh và căn giữa cụm thông tin. Đã xem VT-007 trên Chrome ở 1019 × 700.
+
+### Nam · Tăng cỡ chữ theo chiều rộng cột vật tư
+- Codex cập nhật css/style.css, tăng cỡ chữ và nút mua cho vật tư mua trực tiếp ngoài len cuộn. Chrome đo VT-007 ở 1019, 1200 và 1440 px, chiều cao hai cột chênh 2–3 px.
+
+### Nam · Cân lại trang vật tư
+- Codex giới hạn cỡ chữ và điều chỉnh tỷ lệ hai cột trong css/style.css cho vật tư ngoài len cuộn. Kiểm tra VT-007 trên Chrome ở 1019, 1200 và 1440 px.
+
+### Nam · Đồng bộ vật tư với mẫu KC-001
+- Codex sửa css/style.css và js/product-detail.js để dùng chung kiểu chữ, bố cục thành phẩm và hiển thị quy cách cùng mô tả ngắn cho vật tư ngoài len. Đối chiếu Chrome KC-001, VT-001 và VT-007.
+
+### Nam · Bỏ mô tả lặp dưới giá
+- Codex sửa js/product-detail.js và css/style.css để chỉ hiện quy cách cụ thể dưới giá. Chrome xác nhận nội dung mô tả xuất hiện một lần trên VT-007 và GQ-001. 51 kiểm thử Node đạt.
+- Theo yêu cầu của Nam, Codex đổi nhãn thành Đơn vị trong js/product-detail.js.
+- Theo yêu cầu của Nam, Codex căn Đơn vị, Màu sắc và Số lượng trong css/style.css. Chrome xác nhận ba giá trị thẳng cột, tâm các hàng cách đều 60 px trên VT-005 ở 1087 và 1440 px.
+- Theo yêu cầu của Nam, Codex thêm khung cột thông tin mua lẻ và tăng cỡ giá trong css/style.css. Chrome kiểm tra VT-006 ở 1087 và 1440 px, giá lần lượt 40 và 46 px.
+- Nam yêu cầu chỉ giữ viền nhẹ. Codex bỏ nền trắng và bóng đổ ở cột thông tin mua lẻ trong css/style.css, giữ cỡ giá.
+- Theo yêu cầu của Nam, Codex bỏ đệm trong cột thông tin và dùng outline 1px trong css/style.css. Chrome xác nhận nền trong suốt và khoảng cách từ ảnh tới chữ 48px ở 1087 và 1440px trên VT-006.
+- Nam báo thiệp bị lệch. Codex bổ sung đơn vị hiển thị theo loại gói quà trong js/product-detail.js. Chrome xác nhận cả 6 mã GQ cùng vị trí màu, số lượng và nút mua với VT-006. 51 kiểm thử đạt.
+- Nam chọn VT-003 làm chuẩn. Codex sửa css/style.css để thu gọn cỡ và màu len trên desktop. Chrome đo cả 27 mã VT/GQ ở 1019, 1440 và 1600 px, vị trí giá, màu, số lượng, nút mua và liên kết quay lại trùng nhau theo từng chiều rộng.
+- Nam yêu cầu căn viền theo ảnh chính. Codex sửa css/style.css, chuyển liên kết quay lại xuống hàng ảnh nhỏ. Chrome đo 27 mã VT/GQ ở 961, 1087 và 1440 px, cả hai mép lệch 0 px.
+- Nam báo lỗi mở bộ cũ, lệch nút số lượng và tiêu đề Gói quà. Codex sửa js/gift-builder.js, js/cart-page.js và css/style.css. Chrome xác nhận điều hướng thường, mở lại bộ lưu, nhân bản từ giỏ, lề nút và tiêu đề. 51 kiểm thử Node đạt.
+- Nam yêu cầu cân nút số lượng. Codex sửa css/style.css. Chrome 1630 × 1120 xác nhận cụm cao 48px bằng ô chọn, nút 36px, tăng giảm 1 → 2 → 1.
+- Nam yêu cầu gỡ nút Mở bộ đã lưu tại bước ngân sách. Codex sửa js/gift-builder.js và css/style.css. Chrome kiểm tra sau khi tải lại với bộ đã lưu và sau khi tạo gợi ý. 51 kiểm thử đạt.
+- Nam yêu cầu đồng bộ ảnh và đơn vị theo trang chi tiết. Codex sửa js/purchase-catalog.js, js/products-page.js, js/product-detail.js và tests/products-page.test.mjs. 52 kiểm thử đạt. Chrome xác nhận 10 ảnh hiển thị trong giỏ mua lẻ và bộ quà, đúng đơn vị hộp, nơ, thiệp.
+
+### Nam · Đồng bộ gợi ý sản phẩm và bộ quà
+- Codex cập nhật js/product-detail.js, js/gift-builder.js và css/style.css. Bổ sung móc khóa còn hàng khi thiếu phụ kiện. Thẻ gợi ý dùng dữ liệu bộ đang chỉnh để tính món, ảnh, phí gói quà, số bộ, tổng tiền và cảnh báo.
+- 52 kiểm thử Node đạt. Chrome kiểm tra 42 mã ở 1024 và 1440 px. Thử thay số món, thêm 34.000 đ phí mỗi bộ, tăng lên 2 bộ, bỏ món và đổi thẻ. Giỏ nhận đúng 365.000 đ cho 2 bộ đã chỉnh.

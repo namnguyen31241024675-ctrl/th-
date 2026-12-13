@@ -1,7 +1,9 @@
+import { yarnRollGrams } from './yarn.js';
 import { renderPrice } from './promotion-price.js';
 
 const viewedKey = 'lenly.recentlyViewed';
-const historyLimit = 8;
+const visibleLimit = 4;
+const historyLimit = visibleLimit + 1; // Chừa một vị trí cho sản phẩm đang mở.
 
 export function readViewedProductIds() {
     try {
@@ -27,7 +29,9 @@ export function recordProductView(id) {
 
 export function renderProductShelf(list, products) {
     const cards = products.map(({ id, name, image, price, variants, promotionPercent }) => {
-        const variant = variants?.find(item => item.id === id + '-DEFAULT') ?? variants?.[0];
+        const rolls = variants?.filter(v=>yarnRollGrams(v.id)).sort((a,b)=>yarnRollGrams(a.id)-yarnRollGrams(b.id)) ?? [];
+        const roll = rolls.find(v=>v.stockQuantity>0) ?? rolls[0];
+        const variant = roll ?? variants?.find(item => item.id === id + '-DEFAULT') ?? variants?.[0];
         const link = document.createElement('a');
         link.className = 'detail-related-card';
         const detail = new URL('./product-detail.html', location.href);
@@ -36,7 +40,7 @@ export function renderProductShelf(list, products) {
         link.href = detail.href;
         if (image) {
             const photo = document.createElement('img');
-            photo.src = image;
+            photo.src = image.endsWith('/logo.png') && /^(VT|GQ)-[0-9]{3}$/.test(id) ? 'images/product-'+id.toLowerCase()+'.png' : image;
             photo.alt = '';
             photo.loading = 'lazy';
             link.append(photo);
@@ -44,7 +48,7 @@ export function renderProductShelf(list, products) {
         const title = document.createElement('strong');
         title.textContent = name;
         const priceLabel = document.createElement('span');
-        renderPrice(priceLabel, price ?? variant.price, promotionPercent);
+        renderPrice(priceLabel, roll?.price ?? price ?? variant.price, promotionPercent);
         link.append(title, priceLabel);
         return link;
     });
@@ -56,7 +60,7 @@ export function renderRecentlyViewed(catalog, currentId) {
     if (!section) return;
     const byId = new Map(catalog.map(product => [product.id, product]));
     const products = readViewedProductIds().filter(id => id !== currentId && byId.has(id))
-        .slice(0, 4).map(id => byId.get(id));
+        .slice(0, visibleLimit).map(id => byId.get(id));
     renderProductShelf(section.querySelector('.detail-related-grid'), products);
     section.hidden = products.length === 0;
 }

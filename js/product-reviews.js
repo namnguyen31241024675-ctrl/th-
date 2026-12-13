@@ -20,7 +20,13 @@ export function showProductReviewLink(productId) {
     const list = section.querySelector('[data-review-list]');
     section.querySelector('[data-write-review]').href = productReviewUrl(productId);
     link.href = '#danh-gia';
+    const request = Symbol();
+    section.reviewRequest = request;
+    link.textContent = 'Xem đánh giá';
+    summary.textContent = '';
+    list.replaceChildren();
     api(reviewsPath(productId)).then(result => {
+        if (section.reviewRequest !== request) return;
         summary.textContent = result.count ? scoreText(result) : 'Sản phẩm chưa có đánh giá.';
         if (result.count) link.textContent = scoreText(result);
         list.replaceChildren(...result.reviews.map(review => reviewItem(review,true)));

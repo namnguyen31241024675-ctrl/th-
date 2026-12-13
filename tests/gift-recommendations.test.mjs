@@ -35,3 +35,40 @@ test('chọn biến thể theo giá sau giảm và hỗ trợ hai đầu khoản
   assert.deepEqual(recommendGiftSets({...criteria,count:3},variants),[]);
   assert.deepEqual(recommendGiftSets({...criteria,minimum:130_000},variants),[]);
 });
+
+import { rankedGifts } from '../js/gift-recommendations.js';
+
+test('giữ trần nghiêm ngặt kể cả khi chọn gói đắt nhất, mặc định không thu phí', () => {
+  const groups=[[product('box',15000),product('cream',22000)],[product('bow',5000)],[product('card',7000)]];
+  const items=[product('A',157500),product('B',148500),product('C',134100)];
+  const criteria={minimum:10000,maximum:500000,count:3};
+  const [best]=rankedGifts(criteria,items,groups);
+  assert.equal(best.reserve,34000);
+  assert.equal(best.unitTotal,463500);
+  assert.ok(best.items.every(i=>['A','B','C'].includes(i.productId)));
+  assert.ok(rankedGifts({...criteria,maximum:497500},items,groups).every(g=>g.unitTotal<463500));
+});
+test('gợi ý tính đủ tồn kho, khuyến mãi và phí dự trù theo số bộ',()=>{
+  const result=rankedGifts({minimum:10000,maximum:200000,count:1,sets:2},
+    [product('A',100000,{promotionPercent:10}),product('B',99000,{stockDemo:1})],[[product('box',5000)]]);
+  assert.equal(result.length,1);
+  assert.equal(result[0].unitTotal,90000);
+});
+
+test('không gợi ý bộ chạm trần kể cả khi khách chưa chọn gói', () => {
+  const variants = [product('A', 100000)];
+  const groups = [[product('box', 22000)], [product('bow', 5000)], [product('card', 7000)]];
+  const criteria = { minimum: 100000, maximum: 134000, count: 1 };
+  assert.deepEqual(rankedGifts(criteria, variants, groups), []);
+  const [gift] = rankedGifts({...criteria, maximum: 134001}, variants, groups);
+  assert.equal(gift.unitTotal, 100000);
+  assert.equal(gift.reserve, 34000);
+  assert.equal(gift.items.length, 1);
+});
+
+test('không ghép quá tồn kho khi dùng nhiều món giống nhau', () => {
+  const criteria = { minimum: 1, maximum: 500000, count: 3, sets: 2 };
+  assert.deepEqual(rankedGifts(criteria, [product('A', 50000, {stockDemo:5})], []), []);
+  const [gift] = rankedGifts(criteria, [product('A', 50000, {stockDemo:6})], []);
+  assert.equal(gift.items[0].quantity, 3);
+});

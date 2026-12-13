@@ -55,19 +55,17 @@
 
 
   <!-- MAIN -->
-  <main id="noi-dung" class="gift-builder-page">
+  <main id="noi-dung" class="lenly-shopping gift-builder-page">
 
     <!-- GIỚI THIỆU -->
-    <section class="container gift-intro">
-
-      <h1>
-        Chọn quà theo ngân sách
-      </h1>
-
-      <p>
-        Chọn khoảng giá và số món. Lenly sẽ ghép bộ từ các thành phẩm đang còn hàng.
-      </p>
-
+    <section class="container gift-intro" aria-labelledby="gift-title">
+      <img class="gift-intro-image" src="images/lenly-hop-qua-banner.png"
+           alt="" width="1536" height="1024">
+      <div class="gift-intro-copy">
+        <h1 id="gift-title">Chọn quà theo ngân sách</h1>
+        <p>Bạn chọn ngân sách, Lenly giúp bạn tìm những món quà len nhỏ xinh dành tặng người thương.</p>
+        <a class="button button-primary" href="#gift-budget-form">Bắt đầu chọn quà <span aria-hidden="true">↓</span></a>
+      </div>
     </section>
 
 
@@ -75,21 +73,21 @@
     <section class="container gift-budget"
              aria-labelledby="budget-title">
 
-      <h2 id="budget-title">
-        1. Ngân sách của bạn
-      </h2>
+      <h2 id="budget-title"><span>01</span> Ngân sách của bạn</h2>
+      <p>Lenly chừa sẵn chi phí cho hộp, nơ và thiệp đắt nhất. Bạn chỉ trả phí cho những lựa chọn đã thêm.</p>
 
       <form class="gift-budget-control" id="gift-budget-form" novalidate>
-        <label for="gift-budget-min">Từ (đ)
-          <input type="number" id="gift-budget-min" min="1" step="1" inputmode="numeric" placeholder="250000" required>
+        <label for="gift-budget-min">Ngân sách từ (đ)
+          <input type="tel" id="gift-budget-min" autocomplete="off" inputmode="numeric" placeholder="Nhập số tiền tối thiểu" required>
         </label>
-        <label for="gift-budget-max">Đến (đ)
-          <input type="number" id="gift-budget-max" min="1" step="1" inputmode="numeric" placeholder="300000" required>
+        <label for="gift-budget-max">Ngân sách đến (đ)
+          <input type="tel" id="gift-budget-max" autocomplete="off" inputmode="numeric" placeholder="Nhập số tiền tối đa" required>
         </label>
         <label for="gift-product-count">Số sản phẩm mỗi bộ
-          <input type="number" id="gift-product-count" min="1" step="1" inputmode="numeric" value="3" required>
+          <select id="gift-product-count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
         </label>
         <button type="submit" id="btn-recommend" disabled class="button button-primary">Gợi ý bộ quà</button>
+        <button type="submit" id="more-gifts" class="button button-secondary" hidden>Đổi gợi ý</button>
       </form>
 
       <p id="budget-error"
@@ -101,12 +99,10 @@
 
 
     <!-- 2. BỘ QUÀ GỢI Ý -->
-    <section class="container gift-recommendations"
+    <section hidden class="container gift-recommendations"
              aria-labelledby="recommend-title">
 
-      <h2 id="recommend-title">
-        2. Bộ quà dành cho bạn
-      </h2>
+      <h2 id="recommend-title"><span>02</span> Bộ quà dành cho bạn</h2>
 
       <p id="recommend-description">
         Nhập khoảng giá và số sản phẩm để xem bộ quà phù hợp.
@@ -129,8 +125,8 @@
 
 
     <!-- 3. NHIỀU BỘ QUÀ ĐANG SOẠN -->
-    <section class="container gift-editor" aria-labelledby="editor-title">
-      <h2 id="editor-title">3. Tùy chỉnh bộ quà</h2>
+    <section hidden class="container gift-editor" aria-labelledby="editor-title">
+      <h2 id="editor-title"><span>03</span> Tùy chỉnh bộ quà</h2>
       <div id="gift-editor-list"></div>
       <p id="editor-message" class="gift-message" role="status" aria-live="polite"></p>
       <a class="button button-secondary" href="cart.html" data-gift-editor-cart hidden>Xem giỏ hàng</a>

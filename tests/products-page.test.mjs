@@ -130,5 +130,38 @@ test('vật tư từ danh mục tĩnh hiển thị 18 mục, gộp các màu len
   renderMaterials(materials, {cartReady: true});
   assert.equal(list.children.length, 18);
   assert.equal(nodes.get('[data-products-count]').textContent, 'Hiển thị 18 sản phẩm.');
-  assert.ok(list.children[0].children[0].children.some(child => child.className === 'material-card-choices'));
+  assert.ok(!list.children[0].children[0].children.some(child => child.className === 'material-card-choices'));
+});
+
+test('ảnh và tên vật tư mở cùng trang chi tiết, chọn màu và cỡ len tại trang chi tiết', async () => {
+  const { fetchProductCards } = await import('../js/product-api.js');
+  const { renderMaterials } = await import('../js/product-list.js');
+  const materials = (await fetchProductCards()).filter(product => /^(VT|GQ)-/.test(product.id));
+  renderMaterials(materials, {cartReady:true, sampleMode:true});
+  for (const card of list.children) {
+    const [content, image] = card.children;
+    assert.equal(image.href, content.children[1].children[0].href);
+    assert.match(image.href, /product-detail\.html\?id=(VT|GQ)-/);
+  }
+  const [content, image] = list.children[0].children;
+  assert.equal(content.children.at(-1).href, image.href);
+  assert.equal(content.children.at(-1).textContent, 'Chọn màu và cỡ');
+  assert.match(image.href, /variant=VT-\d+-ROLL-\d+&catalog=static/);
+});
+
+test('danh sách và giỏ dùng cùng ảnh vật tư và đơn vị gói quà', async () => {
+  const { fetchProductCards } = await import('../js/product-api.js');
+  const { getPurchaseItem } = await import('../js/purchase-catalog.js');
+  const cards = (await fetchProductCards()).filter(p => /^(VT|GQ)-/.test(p.id));
+  assert.equal(cards.length, 27);
+  for (const card of cards) {
+    const item = getPurchaseItem({ productId:card.id, variantId:card.variantId });
+    assert.equal(card.image, 'images/product-' + card.id.toLowerCase() + '.png');
+    assert.equal(item.image, card.image);
+    if (card.id.startsWith('GQ-')) {
+      const unit = ['1 hộp','1 hộp','1 chiếc','1 chiếc','1 tấm','1 tấm'][Number(card.id.slice(3))-1];
+      assert.equal(card.saleUnit, unit);
+      assert.equal(item.variantName, unit);
+    }
+  }
 });

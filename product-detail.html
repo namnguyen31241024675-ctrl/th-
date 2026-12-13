@@ -58,7 +58,7 @@
   <!-- =========================================
        NỘI DUNG CHÍNH
   ========================================== -->
-  <main id="noi-dung">
+  <main id="noi-dung" class="lenly-shopping product-detail-page">
 
     <!-- 1. ĐƯỜNG DẪN ĐIỀU HƯỚNG -->
     <section
@@ -107,22 +107,23 @@
       <!-- 3.1. HÌNH ẢNH SẢN PHẨM -->
       <div class="detail-gallery">
 
-        <figure class="detail-image">
+        <figure class="detail-image"><div class="detail-frame">
           <img
             id="product-image"
             src="images/product-3.webp"
             alt="Thú len thỏ màu kem phối hồng pastel, có tai dài và nơ nhỏ"
             width="800"
             height="800">
+          <div class="detail-image-placeholder" data-detail-image-placeholder hidden>Chưa có ảnh</div>
 
-          <figcaption id="product-image-caption">
+          </div><figcaption hidden id="product-image-caption">
             Hình ảnh sản phẩm Thú len thỏ TL-001.
           </figcaption>
         </figure>
-
-        <div class="detail-image-note">
-          <span aria-hidden="true">♡</span>
-          Một người bạn nhỏ đáng yêu cho góc học tập và làm việc.
+        <div class="detail-views" role="group" aria-label="Góc xem ảnh" hidden>
+          <button type="button" aria-label="Toàn cảnh" aria-pressed="true"><img alt=""></button>
+          <button type="button" aria-label="Phóng to phần trên" aria-pressed="false"><img alt=""></button>
+          <button type="button" aria-label="Phóng to phần dưới" aria-pressed="false"><img alt=""></button>
         </div>
 
       </div>
@@ -135,14 +136,13 @@
           LENLY CROCHET · THÚ LEN
         </p>
 
-        <p class="detail-code" id="product-code">
-          Mã sản phẩm: TL-001
-        </p>
-
         <h1 id="product-title">
           Thú len thỏ
         </h1>
-        <a class="detail-review-link" data-review-link hidden>Xem đánh giá</a>
+        <div class="detail-meta"><p class="detail-code" id="product-code">
+          Mã sản phẩm: TL-001
+        </p>
+        <a class="detail-review-link" data-review-link hidden>Xem đánh giá</a></div>
 
         <p class="detail-price" id="product-price">
           125.000đ
@@ -150,73 +150,22 @@
 
 
 
-        <div class="detail-divider"></div>
-
-
-        <!-- 3.3. MÔ TẢ SẢN PHẨM -->
-        <div class="detail-description">
-
-          <h2>Mô tả sản phẩm</h2>
-
-          <p id="product-description">
-            Bạn thỏ tai dài với dáng ngồi dễ thương, thích hợp đặt
-            ở góc học tập hoặc bàn làm việc. Chiếc nơ nhỏ tạo thêm
-            nét ngọt ngào cho món quà.
-          </p>
-
-        </div>
-
-
-        <!-- 3.4. THÔNG TIN THUỘC TÍNH SẢN PHẨM -->
-        <div class="detail-attributes">
-
-          <h2>Thông tin sản phẩm</h2>
-
-          <dl class="detail-specification">
-
-            <div class="detail-spec-row">
-              <dt>Danh mục</dt>
-              <dd id="product-category-value">Thú len</dd>
-            </div>
-
-            <div class="detail-spec-row">
-              <dt>Màu sắc</dt>
-              <dd id="product-color">Kem phối hồng pastel</dd>
-            </div>
-
-            <div class="detail-spec-row">
-              <dt>Kích thước</dt>
-              <dd id="product-size">
-                Cao khoảng 18 cm, tính cả tai
-              </dd>
-            </div>
-
-            <div class="detail-spec-row">
-              <dt>Chất liệu</dt>
-              <dd id="product-material">
-                Sợi cotton milk, bông nhồi polyester, chỉ thêu
-              </dd>
-            </div>
-
-            <div class="detail-spec-row">
-              <dt>Số lượng có thể chọn</dt>
-              <dd id="product-stock">20 sản phẩm</dd>
-            </div>
-
-          </dl>
-        </div>
-
-
         <!-- =========================================
-             3.5. KHU VỰC CHỌN SỐ LƯỢNG VÀ THÊM GIỎ HÀNG
+             3.3. KHU VỰC CHỌN SỐ LƯỢNG VÀ THÊM GIỎ HÀNG
         ========================================== -->
         <div class="detail-purchase">
 
+
+
+          <div class="detail-choices" hidden>
+            <div class="detail-choice-title"><strong>Phiên bản</strong><span data-current-choice></span></div>
+            <div role="group" aria-label="Phiên bản sản phẩm" data-choice-list></div>
+          </div>
           <div class="diy-purchase-options" data-diy-purchase-options hidden>
-            <h2>Chọn cách mua</h2>
+            <h2>Hình thức mua</h2>
             <div class="diy-purchase-buttons" role="group" aria-label="Cách mua sản phẩm">
-              <button type="button" data-diy-mode="finished" aria-pressed="true" aria-controls="add-to-cart-form">Mua thành phẩm</button>
-              <button type="button" data-diy-mode="materials" aria-pressed="false" aria-controls="diy-materials-form">Mua nguyên liệu</button>
+              <button type="button" data-diy-mode="finished" aria-pressed="true" aria-controls="add-to-cart-form">Mua thành phẩm<small>Đã móc sẵn, dùng ngay</small></button>
+              <button type="button" data-diy-mode="materials" aria-pressed="false" aria-controls="diy-materials-form">Mua nguyên liệu<small>Tự tay móc theo mẫu</small></button>
             </div>
           </div>
 
@@ -225,6 +174,7 @@
               <select aria-label="Chọn biến thể"></select>
             </label>
 
+            <p class="detail-single-color" hidden><strong>Màu sắc</strong><span></span></p>
             <!-- BỘ ĐIỀU CHỈNH SỐ LƯỢNG -->
             <div class="detail-quantity-field">
 
@@ -264,13 +214,11 @@
                 </button>
 
               </div>
+              <span id="product-stock"></span>
             </div>
 
 
-            <!-- HƯỚNG DẪN CHỌN SỐ LƯỢNG -->
-            <p id="quantity-note" class="detail-purchase-note">
-              Vui lòng chọn số lượng sản phẩm muốn mua.
-            </p>
+
 
 
             <!-- NÚT THÊM VÀO GIỎ HÀNG -->
@@ -315,13 +263,12 @@
           <a hidden id="detail-order-custom" class="button button-secondary" href="./custom-m4.html">Đặt làm theo mẫu này</a>
 
 
-          <!-- LƯU Ý VỀ CHỨC NĂNG MUA HÀNG -->
-          <p class="detail-purchase-note">Kiểm tra sản phẩm và số lượng trong giỏ trước khi tiếp tục.</p>
+
 
         </div>
 
 
-        <!-- 3.6. LIÊN KẾT QUAY LẠI -->
+        <!-- 3.4. LIÊN KẾT QUAY LẠI -->
         <a
           class="detail-back-link"
           id="detail-back-link"
@@ -336,94 +283,60 @@
         </a>
 
       </div>
-    </section>
 
+      <div class="detail-overview">
+        <!-- 3.5. MÔ TẢ SẢN PHẨM -->
+        <div class="detail-description">
 
-    <!-- =========================================
-         4. MÔ TẢ VÀ THÔNG TIN BỔ SUNG
-    ========================================== -->
-    <section class="detail-extra" id="detail-extra" hidden>
+          <h2>Mô tả sản phẩm</h2>
 
-      <div class="container">
-
-        <div class="detail-section-heading">
-
-          <p class="eyebrow">TÌM HIỂU THÊM</p>
-
-          <h2 id="extra-description">
-            Một người bạn nhỏ đáng yêu
-          </h2>
-
-          <p id="extra-appearance">
-            Khám phá thêm những đặc điểm của sản phẩm Thú len thỏ TL-001.
+          <p id="product-description">
+            Bạn thỏ tai dài với dáng ngồi dễ thương, thích hợp đặt
+            ở góc học tập hoặc bàn làm việc. Chiếc nơ nhỏ tạo thêm
+            nét ngọt ngào cho món quà.
           </p>
+          <div class="detail-care-note"><strong>Cách bảo quản</strong><p>Giặt nhẹ bằng tay, tránh vắt mạnh. Chỉnh lại dáng khi còn ẩm rồi đặt nằm ngang cho khô. Cất ở nơi khô ráo.</p></div>
 
         </div>
 
 
-        <!-- CÁC THẺ THÔNG TIN BỔ SUNG -->
-        <div class="detail-extra-grid">
+        <!-- 3.6. THÔNG TIN THUỘC TÍNH SẢN PHẨM -->
+        <div class="detail-attributes">
 
-          <!-- THẺ 1: THIẾT KẾ -->
-          <article class="detail-extra-card">
+          <h2>Thông số chi tiết</h2>
 
-            <div class="detail-extra-icon" aria-hidden="true">
-              ♡
+          <dl class="detail-specification">
+
+            <div class="detail-spec-row">
+              <dt>Danh mục</dt>
+              <dd id="product-category-value">Thú len</dd>
             </div>
 
-            <h3>Màu sắc</h3>
-
-            <p id="extra-design">
-              Chú thỏ có dáng ngồi nhỏ nhắn, đôi tai dài và
-              chiếc nơ xinh xắn, phù hợp để trang trí góc học tập
-              hoặc bàn làm việc.
-            </p>
-
-          </article>
-
-
-          <!-- THẺ 2: MÀU SẮC VÀ KÍCH THƯỚC -->
-          <article class="detail-extra-card">
-
-            <div class="detail-extra-icon" aria-hidden="true">
-              ✿
+            <div class="detail-spec-row">
+              <dt>Màu sắc</dt>
+              <dd id="product-color">Kem phối hồng pastel</dd>
             </div>
 
-            <h3>Kích thước</h3>
-
-            <p id="extra-size">
-              Sản phẩm có màu kem phối hồng pastel,
-              chiều cao khoảng 18 cm tính cả tai.
-              Tông màu nhẹ nhàng tạo cảm giác ngọt ngào.
-            </p>
-
-          </article>
-
-
-          <!-- THẺ 3: CHẤT LIỆU -->
-          <article class="detail-extra-card">
-
-            <div class="detail-extra-icon" aria-hidden="true">
-              ⌂
+            <div class="detail-spec-row">
+              <dt>Kích thước</dt>
+              <dd id="product-size">
+                Cao khoảng 18 cm, tính cả tai
+              </dd>
             </div>
 
-            <h3>Chất liệu sản phẩm</h3>
+            <div class="detail-spec-row">
+              <dt>Chất liệu</dt>
+              <dd id="product-material">
+                Sợi cotton milk, bông nhồi polyester, chỉ thêu
+              </dd>
+            </div>
 
-            <p id="extra-material">
-              Theo dữ liệu sản phẩm, thú len sử dụng sợi cotton milk,
-              bông nhồi polyester và chỉ thêu.
-            </p>
-
-          </article>
-
+          </dl>
         </div>
-
-
-        <!-- LƯU Ý -->
-        <p class="detail-care-note">Bảo quản nơi khô ráo, giặt nhẹ bằng tay và tránh vắt mạnh để giữ dáng sản phẩm.</p>
-
       </div>
     </section>
+
+
 
 
     <!-- =========================================
@@ -431,7 +344,7 @@
     ========================================== -->
     <section class="detail-related detail-reviews container" id="danh-gia" data-public-reviews aria-labelledby="public-reviews-title" hidden>
       <div class="detail-related-header">
-        <h2 id="public-reviews-title">Nhận xét của khách hàng</h2>
+        <h2 id="public-reviews-title">Đánh giá từ khách hàng</h2>
         <a class="detail-review-link" data-write-review>Viết đánh giá</a>
       </div>
       <p data-review-summary></p>
@@ -439,7 +352,7 @@
     </section>
     <section class="detail-related container" data-related-products aria-labelledby="related-title" hidden>
       <div class="detail-related-header">
-        <h2 id="related-title">Sản phẩm cùng nhóm</h2>
+        <h2 id="related-title">Có thể bạn cũng thích</h2>
         <a class="button button-secondary" data-related-category href="products.html">Xem cả nhóm</a>
       </div>
       <div class="detail-related-grid" data-related-list></div>

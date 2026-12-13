@@ -409,7 +409,7 @@ function handleCartClick(event) {
         return;
     }
 
-    window.location.href = 'gift-builder.html';
+    window.location.href = 'gift-builder.html#saved-gift';
     return;
 }
     if (action === 'remove') {

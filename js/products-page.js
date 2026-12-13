@@ -132,7 +132,7 @@ export function initProductsPage() {
     list.setAttribute('aria-busy', 'true');
     try {
       sourceProducts = (await fetchProductCards()).map(product => isGiftPackaging(product)
-        ? { ...product, category: giftPackagingRetailCategory, saleUnit: `1 ${product.categoryLabel.toLowerCase()}` }
+        ? { ...product, category: giftPackagingRetailCategory }
         : product);
     } catch {
       status.textContent = 'Không tải được danh sách sản phẩm. Vui lòng thử lại.';

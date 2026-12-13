@@ -32,23 +32,94 @@ import { categoryLabels } from './products.js';
 import { addSingle } from './cart.js';
 import { fetchPurchaseCatalog, getPurchaseItem, usePurchaseCatalog, usesSampleCatalog } from './purchase-catalog.js';
 import { initializeDiyPurchase } from './diy-purchase.js';
-import { giftPackagingRetailCategory, isGiftPackaging } from './gift-packaging.js';
+import { groupRetailYarn, isYarn, yarnRollGrams } from './yarn.js';
+import { isGiftPackaging } from './gift-packaging.js';
 import { recordProductView, renderRecentlyViewed, renderProductShelf } from './product-shelf.js';
 import { showProductReviewLink } from './product-reviews.js';
 import { buyNowUrl } from './buy-now.js';
 import { renderPrice } from './promotion-price.js';
 
+function setupMaterialPage(data, catalog) {
+    const back = new URL('products.html', location.href);
+    back.searchParams.set('view','materials');
+    if (sampleMode) back.searchParams.set('catalog','static');
+    const crumb = document.querySelector('#breadcrumb-product').parentElement.querySelector('a[href="products.html"]');
+    if (crumb) {
+        crumb.href = back.href;
+        crumb.textContent = 'Vật tư và dụng cụ';
+    }
+    if (fromSource !== 'gift') {
+        elements.detailBackLink.href = back.href;
+        setText(elements.backLinkLabel, 'Quay lại vật tư và dụng cụ');
+    }
+    const care = document.querySelector('.detail-care-note p');
+    care.textContent = isYarn(data)
+        ? 'Giữ cuộn len ở nơi khô thoáng, tránh ánh nắng trực tiếp. Cố định đầu sợi sau khi dùng để len không bị rối.'
+        : 'Cất ở nơi khô ráo, tránh nước và nắng trực tiếp. Không đặt vật nặng lên trên.';
+    if (!isYarn(data)) {
+        const summary = document.createElement('div');
+        summary.className = 'material-summary';
+        const heading = document.createElement('strong');
+        heading.textContent = 'Đơn vị';
+        const unit = data.variants[0]?.name?.trim();
+        if (unit && unit !== 'Mặc định') {
+            const value = document.createElement('span');
+            value.textContent = unit;
+            summary.append(heading, value);
+            elements.productPrice.after(summary);
+        }
+        return;
+    }
+    const family = [...groupRetailYarn(catalog).values()].find(group=>group.includes(data)) ?? [];
+    const row = document.createElement('div');
+    row.className = 'yarn-colors';
+    for (const product of family) {
+        const link = document.createElement('a');
+        const color = product.variants[0].color || product.name;
+        link.title = color;
+        link.setAttribute('aria-label',color);
+        if (product.id === data.id) link.setAttribute('aria-current','page');
+        showColorSample(link,color);
+        link.dataset.id = product.id;
+        row.append(link);
+    }
+    document.querySelector('.detail-single-color').after(row);
+}
+
+function syncRollLinks(product) {
+    const grams = yarnRollGrams(product.variantId);
+    const url = new URL(location.href);
+    url.searchParams.set('id',product.id);
+    url.searchParams.set('variant',product.variantId);
+    history.replaceState(history.state,'',url);
+    for (const link of document.querySelectorAll('.yarn-colors a')) {
+        url.searchParams.set('id',link.dataset.id);
+        url.searchParams.set('variant',link.dataset.id+'-ROLL-'+grams);
+        link.href=url.href;
+        if (link.dataset.id === product.id) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+    }
+}
+
 function showRelatedProducts(catalog, product) {
-    if (!Object.hasOwn(categoryLabels, product.category)) return;
-    const related = catalog.filter(candidate => candidate.category === product.category && candidate.id !== product.id)
+    const material = /^(VT|GQ)-/.test(product.id);
+    if (!material && !Object.hasOwn(categoryLabels, product.category)) return;
+    const related = catalog.filter(candidate => candidate.id !== product.id &&
+        (candidate.category === product.category || (isGiftPackaging(product) && isGiftPackaging(candidate))))
         .slice(0, 3);
+    if (related.length < 3) {
+        const extras = catalog.filter(item => item.category === (material ? 'phu-lieu' : 'moc-khoa') &&
+            item.variants.some(v => v.stockQuantity > 0) &&
+            item.id !== product.id && !related.some(other => other.id === item.id));
+        related.push(...extras.slice(0, 3 - related.length));
+    }
     if (related.length === 0) return;
 
     const section = document.querySelector('[data-related-products]');
     const list = section.querySelector('[data-related-list]');
     renderProductShelf(list, related);
     section.querySelector('[data-related-category]').href =
-        './products.html?category=' + encodeURIComponent(product.category);
+        (material ? './products.html?view=materials' : './products.html?category=' + encodeURIComponent(product.category)) + (sampleMode ? '&catalog=static' : '');
     section.hidden = false;
     document.querySelector('[data-catalog-continue]').hidden = true;
 }
@@ -87,12 +158,7 @@ const elements = {
     productStock: document.getElementById('product-stock'),
 
     // Nội dung bổ sung
-    detailExtra: document.getElementById('detail-extra'),
-    extraDescription: document.getElementById('extra-description'),
-    extraAppearance: document.getElementById('extra-appearance'),
-    extraDesign: document.getElementById('extra-design'),
-    extraSize: document.getElementById('extra-size'),
-    extraMaterial: document.getElementById('extra-material'),
+
 
     // Form thêm vào giỏ
     addToCartForm: document.getElementById('add-to-cart-form'),
@@ -114,7 +180,6 @@ const elements = {
 // 2. CẤU HÌNH VÀ BIẾN TOÀN CỤC
 // ======================================================
 
-const DEFAULT_PRODUCT_IMAGE = 'images/logo.png';
 
 const DEFAULT_PRODUCT_DESCRIPTION =
     'Sản phẩm len handmade được hoàn thiện thủ công tại Lenly Crochet.';
@@ -259,9 +324,12 @@ function getProductStock(product) {
  */
 function configureBackLink() {
 
+    const giftUrl = new URL('gift-builder.html', location.href);
+    if (sampleMode) giftUrl.searchParams.set('catalog','static');
+    if (urlParams.has('draft')) giftUrl.searchParams.set('draft',urlParams.get('draft'));
     const errorBackLink = document.querySelector('#product-error a');
     if (errorBackLink) {
-        errorBackLink.href = fromSource === 'gift' ? 'gift-builder.html' : 'products.html';
+        errorBackLink.href = fromSource === 'gift' ? giftUrl.href : 'products.html';
         errorBackLink.textContent = fromSource === 'gift' ? 'Quay lại trang tạo bộ quà' : 'Quay lại danh sách sản phẩm';
     }
 
@@ -269,7 +337,7 @@ function configureBackLink() {
 
     if (fromSource === 'gift') {
 
-        elements.detailBackLink.href = 'gift-builder.html';
+        elements.detailBackLink.href = giftUrl.href;
 
         setText(
             elements.backLinkLabel,
@@ -308,7 +376,7 @@ function showProductError(message) {
 
     toggleElement(elements.productDetail, false);
 
-    toggleElement(elements.detailExtra, false);
+
 
     toggleElement(elements.productError, true);
 
@@ -358,6 +426,226 @@ function isValidProduct(product) {
  *
  * @param {object} product
  */
+function setupPhotoMotion(image) {
+    const frame = image.parentElement;
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const zoom = document.createElement('button');
+    zoom.type = 'button';
+    zoom.className = 'detail-photo-zoom';
+    zoom.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg>';
+    frame.append(zoom);
+    zoom.setAttribute('aria-label', 'Mở ảnh sản phẩm phóng to');
+    zoom.setAttribute('aria-haspopup', 'dialog');
+    zoom.style.cursor = 'zoom-in';
+    frame.style.animation = 'none';
+    zoom.querySelector('.zoom-plus').style.display = 'inline';
+
+    function rest() {
+        frame.classList.remove('is-zoomed');
+        image.style.transformOrigin = '';
+    }
+    zoom.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || reduce.matches || image.hidden) return;
+        const rect = frame.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        frame.classList.add('is-zoomed');
+        image.style.transformOrigin = x * 100 + '% ' + y * 100 + '%';
+    });
+    zoom.addEventListener('pointerleave', rest);
+    zoom.addEventListener('pointercancel', rest);
+    reduce.addEventListener('change', rest);
+
+    const viewer = document.createElement('dialog');
+    viewer.setAttribute('aria-label', 'Xem ảnh sản phẩm');
+    viewer.style.cssText = 'width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#25141ce8;overflow:hidden;overscroll-behavior:contain';
+    viewer.innerHTML = `
+        <div style="position:absolute;inset:16px 12px 142px;display:grid;place-items:center;pointer-events:none">
+            <img draggable="false" style="max-height:100%;max-width:100%;width:auto;height:auto;position:absolute;touch-action:none;user-select:none;pointer-events:auto;border-radius:12px">
+        </div>
+        <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#fff7f2;padding:5px;border-radius:32px">
+            <button type="button" aria-label="Thu nhỏ">−</button>
+            <button type="button" aria-label="Đặt lại kích thước">100%</button>
+            <button type="button" aria-label="Phóng to">+</button>
+            <button type="button" aria-label="Đóng ảnh" autofocus>×</button>
+        </div>`;
+    document.body.append(viewer);
+    const photo = viewer.querySelector('img');
+    const controls = viewer.querySelectorAll('button');
+    const [minus, reset, plus, close] = controls;
+    controls.forEach(button => {
+        button.style.cssText = 'min-width:44px;height:44px;border:none;border-radius:24px;background:#f4dfe5;color:#542638;font-size:22px;cursor:pointer';
+    });
+    reset.style.cssText += ';width:74px;font-size:15px';
+    close.style.cssText += ';background:#542638;color:white';
+    let scale = 1, x = 0, y = 0;
+    const pointers = new Map();
+    const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v));
+    function draw() {
+        x = clamp(x, photo.offsetWidth * (scale - 1) / 2);
+        y = clamp(y, photo.offsetHeight * (scale - 1) / 2);
+        photo.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+        photo.style.cursor = pointers.size ? 'grabbing' : scale > 1 ? 'grab' : 'zoom-in';
+        reset.textContent = Math.round(scale * 100) + '%';
+        minus.disabled = scale <= 1;
+        plus.disabled = scale >= 5;
+    }
+    // Giữ điểm dưới con trỏ hoặc giữa hai ngón tay khi đổi tỉ lệ.
+    function magnify(value, point, dx = 0, dy = 0) {
+        const rect = photo.parentElement.getBoundingClientRect();
+        const px = point ? point.clientX - rect.left - rect.width / 2 : 0;
+        const py = point ? point.clientY - rect.top - rect.height / 2 : 0;
+        const next = Math.max(1, Math.min(5, value));
+        x = px + (x - px) * next / scale + dx;
+        y = py + (y - py) * next / scale + dy;
+        scale = next;
+        draw();
+    }
+    function gesture() {
+        const [a, b = a] = pointers.values();
+        return {
+            clientX: (a.clientX + b.clientX) / 2,
+            clientY: (a.clientY + b.clientY) / 2,
+            distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+        };
+    }
+    photo.onpointerdown = event => {
+        if (event.button !== 0 || pointers.size >= 2) return;
+        photo.setPointerCapture(event.pointerId);
+        pointers.set(event.pointerId, event);
+    };
+    photo.onpointermove = event => {
+        if (!pointers.has(event.pointerId)) return;
+        const from = gesture();
+        pointers.set(event.pointerId, event);
+        const to = gesture();
+        const ratio = from.distance ? to.distance / from.distance : 1;
+        magnify(scale * ratio, from, to.clientX - from.clientX, to.clientY - from.clientY);
+    };
+    photo.onlostpointercapture = event => {
+        pointers.delete(event.pointerId);
+        draw();
+    };
+    photo.onclick = event => {
+        if (scale === 1 && event.pointerType === 'mouse') magnify(2, event);
+    };
+    viewer.addEventListener('wheel', event => {
+        event.preventDefault();
+        magnify(scale * (event.deltaY < 0 ? 1.2 : 1 / 1.2), event);
+    }, { passive: false });
+    plus.onclick = () => magnify(scale + 0.5);
+    minus.onclick = () => magnify(scale - 0.5);
+    reset.onclick = () => magnify(1);
+    close.onclick = () => viewer.close();
+    viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
+    viewer.className = 'photo-viewer';
+    const views = document.querySelector('.detail-views').cloneNode(true);
+    views.hidden = false;
+    viewer.append(views);
+    function selectPhoto(view) {
+        scale = view ? 1.85 : 1;
+        x = [0, .01, -.12][view] * photo.offsetWidth * (scale - 1);
+        y = [0, .12, -.22][view] * photo.offsetHeight * (scale - 1);
+        Array.from(views.children).forEach((button, index) => {
+            button.setAttribute('aria-pressed', String(index === view));
+        });
+        draw();
+    }
+    Array.from(views.children).forEach((button, index) => {
+        button.addEventListener('click', () => selectPhoto(index));
+    });
+    let previousOverflow;
+    viewer.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const buttons = [...views.children];
+        const current = buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+        selectPhoto((current + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length);
+    });
+    viewer.onclose = () => {
+        pointers.clear();
+        document.documentElement.style.overflow = previousOverflow;
+        window.removeEventListener('resize', draw);
+    };
+    zoom.onclick = () => {
+        if (!image.naturalWidth || viewer.open) return;
+        rest();
+        photo.src = image.currentSrc || image.src;
+        photo.alt = image.alt;
+        previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+        viewer.showModal();
+        views.querySelectorAll('img').forEach(thumb => { thumb.src = photo.src; });
+        selectPhoto(Number(frame.dataset.view) || 0);
+        window.addEventListener('resize', draw);
+        if (!reduce.matches) viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    };
+    return () => {
+        rest();
+        zoom.hidden = image.hidden;
+        frame.classList.toggle('has-photo', !image.hidden);
+    };
+}
+
+const resetPhotoMotion = setupPhotoMotion(elements.productImage);
+
+// Chỉ khởi tạo một lần, không chạy lại khi chuyển hình thức mua.
+function animateProductPage() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rise = [{ opacity:0, translate:'0 28px' }, { opacity:1, translate:'0 0' }];
+    const pop = [{ opacity:0, scale:.8 }, { opacity:1, scale:1.04, offset:.72 }, { scale:1 }];
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const node = entry.target;
+            observer.unobserve(node);
+            const siblings = [...node.parentElement.children];
+            const index = siblings.indexOf(node);
+            const thumbnail = node.matches('.detail-views button,.detail-related-card');
+            const frames = node.matches('.detail-frame')
+                ? [{ clipPath:'inset(8% 47% round 24px)', opacity:0 }, { clipPath:'inset(0% round 24px)', opacity:1 }]
+                : thumbnail || node.matches('.detail-price') ? pop : rise;
+            const effect = node.matches('.detail-reviews') ? [{opacity:0},{opacity:1}] : frames;
+            const anim = node.animate(effect, {
+                duration:720, delay:Math.min(index,4)*95, fill:'backwards', easing:'cubic-bezier(.18,.72,.26,1)'
+            });
+            node.addEventListener('pointerdown', () => anim.cancel(), {once:true});
+        }
+    });
+    document.querySelectorAll('.detail-frame,.detail-views button,.detail-information > :is(h1,.eyebrow,.detail-meta,.detail-price),.detail-overview > div,.detail-reviews,.detail-related-card')
+        .forEach(node => observer.observe(node));
+    const pulse = node => node.animate([{ opacity:.5, translate:'0 4px' }, { opacity:1, translate:'0 0' }], {duration:230});
+    const total = document.querySelector('[data-diy-total]');
+    if (total) new MutationObserver(() => pulse(total)).observe(total,{childList:true});
+    elements.productQuantity.addEventListener('input', () => pulse(elements.productQuantity));
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', () => pulse(elements.productQuantity));
+    });
+}
+
+// Màu tham khảo từ ảnh gốc khi danh mục chưa khai báo màu.
+const photoColors = {
+    'VT-003':'Trắng', 'VT-005':'Hồng đất, bạc', 'VT-006':'Bạc', 'VT-007':'Hồng pastel, tím nhạt',
+    'VT-016':'Bạc', 'VT-017':'Xanh rêu', 'VT-018':'Be, kem', 'VT-019':'Hồng đất',
+    'VT-020':'Đen', 'VT-021':'Bạc', 'GQ-001':'Nâu kraft', 'GQ-002':'Kem',
+    'GQ-003':'Hồng pastel', 'GQ-004':'Kem', 'GQ-005':'Kem', 'GQ-006':'Kem, hồng pastel'
+};
+
+function showColorSample(row, label) {
+    const palette = {
+        'bạc':'#c7c7c7', 'hồng đất':'#c78382', 'xanh rêu':'#626432', 'be':'#dbbe96', 'nâu kraft':'#bf9061',
+        'nâu nhạt':'#bf8965', 'kem':'#f6e7c9', 'trắng kem':'#fff7e7', 'trắng':'#fff',
+        'hồng pastel':'#f4adbf', 'đỏ dâu':'#cf3546', 'xanh lá':'#779651',
+        'tím nhạt':'#c0a1d6', 'cam':'#ed9144', 'đen':'#242021',
+        'vàng nhạt':'#ffe092', 'vàng nghệ':'#e8a218', 'vàng':'#ffc740'
+    };
+    const colors = [...new Set(label.toLowerCase().split(/,|\s+phối\s+/).map(part=>palette[part.trim()]).filter(Boolean))];
+    const stops = colors.map((value,i)=>value+' '+i*100/colors.length+'% '+(i+1)*100/colors.length+'%');
+    row.classList.toggle('has-sample', colors.length > 0);
+    row.style.setProperty('--color-sample', colors.length > 1 ? 'linear-gradient(115deg,'+stops.join(',')+')' : colors[0] || '');
+}
+
 function renderProduct(product) {
 
     const stock = getProductStock(product);
@@ -366,10 +654,10 @@ function renderProduct(product) {
         product.description || DEFAULT_PRODUCT_DESCRIPTION;
 
     const color =
-        product.color || DEFAULT_COLOR;
+        (product.color && !product.color.startsWith('Chưa') ? product.color : photoColors[product.id]) || DEFAULT_COLOR;
 
     const size =
-        product.size || DEFAULT_SIZE;
+        isYarn(product) ? yarnRollGrams(product.variantId)+' g / cuộn' : product.size || DEFAULT_SIZE;
 
     const material =
         product.material || DEFAULT_MATERIAL;
@@ -386,7 +674,7 @@ function renderProduct(product) {
 
     setText(
         elements.productCategory,
-        `LENLY CROCHET · ${categoryLabels[product.category] || 'SẢN PHẨM LEN'}`
+        `LENLY CROCHET · ${categoryLabels[product.category] || product.categoryLabel?.toUpperCase() || 'SẢN PHẨM LEN'}`
     );
 
     setText(
@@ -399,6 +687,17 @@ function renderProduct(product) {
         product.name
     );
 
+    const colorRow = document.querySelector('.detail-single-color');
+    colorRow.hidden = (!isYarn(product) && !document.querySelector('.detail-choices').hidden) || color === DEFAULT_COLOR;
+    colorRow.querySelector('span').textContent = color ?? '';
+    const care = document.querySelector('.detail-care-note p');
+    if (product.category === 'dung-cu') {
+        care.textContent = 'Lau sạch sau khi dùng và cất trong hộp khô ráo. Để kim và các chi tiết nhỏ ngoài tầm tay trẻ em.';
+    } else if (product.category === 'phu-lieu' || product.category === 'hoa-len') {
+        care.textContent = 'Để ở nơi khô ráo, tránh nắng trực tiếp. Giữ dáng sản phẩm, tránh đè nặng và lau bụi nhẹ bằng khăn mềm.';
+    }
+    showColorSample(colorRow, color);
+    elements.productStock.classList.toggle('sold-out', stock <= 0);
     renderPrice(elements.productPrice, product.price, product.promotionPercent);
 
     setText(
@@ -437,33 +736,42 @@ function renderProduct(product) {
     // 7.3. Hình ảnh sản phẩm
     // --------------------------------------------------
 
-    if (elements.productImage) {
-
-        const imagePath =
-            typeof product.image === 'string' &&
-            product.image.trim() !== ''
-                ? product.image
-                : DEFAULT_PRODUCT_IMAGE;
-
-        elements.productImage.onerror = function () {
-
-            this.onerror = null;
-
-            this.src = DEFAULT_PRODUCT_IMAGE;
-
-            this.alt = 'Hình ảnh mặc định của Lenly Crochet';
+    const image = elements.productImage;
+    if (image) {
+        const placeholder = document.querySelector('[data-detail-image-placeholder]');
+        const imagePath = typeof product.image === 'string' ? product.image.trim() : '';
+        const views = document.querySelector('.detail-views');
+        const frame = image.parentElement;
+        const selectView = index => {
+            frame.dataset.view = index;
+            resetPhotoMotion();
+            [...views.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
         };
-
-        elements.productImage.src = imagePath;
-
-        elements.productImage.alt =
-            `${product.name} - Sản phẩm handmade Lenly Crochet`;
+        selectView(isYarn(product) ? Number(frame.dataset.view || 0) : 0);
+        views.hidden = !imagePath;
+        if (imagePath) [...views.children].forEach((button, i) => {
+            button.querySelector('img').src = imagePath;
+            button.onclick = () => selectView(i);
+        });
+        const showMissingImage = () => {
+            views.hidden = true;
+            image.hidden = true;
+            resetPhotoMotion();
+            if (placeholder) placeholder.hidden = false;
+        };
+        image.hidden = false;
+        resetPhotoMotion();
+        if (placeholder) placeholder.hidden = true;
+        image.onerror = showMissingImage;
+        image.alt = product.name;
+        if (imagePath) {
+            image.src = imagePath;
+        } else {
+            image.removeAttribute('src');
+            showMissingImage();
+        }
     }
-
-    setText(
-        elements.productImageCaption,
-        `Hình ảnh sản phẩm ${product.name} (${product.id}).`
-    );
+    setText(elements.productImageCaption, product.name + ' · ' + product.id);
 
 
     // --------------------------------------------------
@@ -475,40 +783,6 @@ function renderProduct(product) {
         stock > 0
             ? `Còn ${stock} sản phẩm`
             : 'Tạm hết hàng'
-    );
-
-
-    // --------------------------------------------------
-    // 7.5. Nội dung giới thiệu bổ sung
-    // --------------------------------------------------
-
-    setText(
-        elements.extraDescription,
-        `Khám phá thêm sản phẩm ${product.name} tại Lenly Crochet.`
-    );
-
-    setText(
-        elements.extraAppearance,
-        description,
-        DEFAULT_PRODUCT_DESCRIPTION
-    );
-
-    setText(
-        elements.extraDesign,
-        color,
-        DEFAULT_COLOR
-    );
-
-    setText(
-        elements.extraSize,
-        size,
-        DEFAULT_SIZE
-    );
-
-    setText(
-        elements.extraMaterial,
-        material,
-        DEFAULT_MATERIAL
     );
 
 
@@ -575,7 +849,7 @@ function renderProduct(product) {
 
     toggleElement(elements.productDetail, true);
 
-    toggleElement(elements.detailExtra, true);
+
 
     toggleElement(elements.productError, false);
 
@@ -1053,21 +1327,27 @@ async function initializeProductDetail() {
 
         // Các thao tác trên giỏ cần đối chiếu cả những món đã có từ trang khác.
         liveCatalog = await fetchPurchaseCatalog();
-        const data = liveCatalog.find(product => product.id === productId.trim());
+        let data = liveCatalog.find(product => product.id === productId.trim());
         if (!data) {
             showProductError('Không tìm thấy sản phẩm đang bán.');
             return;
         }
-        if (data.category === 'len-soi') {
-            location.replace('./products.html?view=materials&category=len-soi&q=' + encodeURIComponent(data.id));
-            return;
-        }
-        if (isGiftPackaging(data)) {
-            location.replace(`./products.html?view=materials&category=${giftPackagingRetailCategory}&q=${encodeURIComponent(data.id)}`);
-            return;
-        }
+        // Giữ đủ biến thể 5 g cho công thức và giỏ. Chỉ bán lẻ theo cuộn.
         usePurchaseCatalog(liveCatalog);
-        currentProduct = getPurchaseItem({ productId:data.id });
+        const material = isYarn(data) || isGiftPackaging(data) || ['phu-lieu','dung-cu'].includes(data.category);
+        if (material) setupMaterialPage(data,liveCatalog);
+        const retailVariants = data => isYarn(data)
+            ? data.variants.filter(v=>yarnRollGrams(v.id)).sort((a,b)=>yarnRollGrams(a.id)-yarnRollGrams(b.id))
+            : data.variants;
+        let variants = retailVariants(data);
+        if (!variants.length) {
+            showProductError('Sản phẩm chưa có quy cách bán lẻ.');
+            return;
+        }
+        const initial = variants.find(v=>v.id===urlParams.get('variant')) ??
+            variants.find(v=>v.stockQuantity>0) ?? variants[0];
+        currentProduct = getPurchaseItem({productId:data.id,variantId:initial.id});
+        if (isYarn(data)) syncRollLinks(currentProduct);
         const picker = document.getElementById('detail-variant-picker');
         const custom = document.getElementById('detail-order-custom');
         const offerCustom = () => {
@@ -1075,12 +1355,16 @@ async function initializeProductDetail() {
             const page = sampleMode ? './pages/custom-m4.html' : './custom-m4.html';
             custom.href = page + '?variant=' + encodeURIComponent(currentProduct.variantId);
         };
-        if (data.variants.length > 1) {
+        if (variants.length > 1) {
             const select = picker.querySelector('select');
-            for (const variant of data.variants) {
-                const label = [variant.name,variant.color,variant.size,variant.stockQuantity > 0 ? '' : 'Hết hàng'].filter(Boolean).join(' · ');
-                select.add(new Option(label,variant.id));
+            function fillOptions() {
+                select.replaceChildren();
+                for (const variant of variants) {
+                    const label = [variant.name,variant.color,variant.size,variant.stockQuantity > 0 ? '' : 'Hết hàng'].filter(Boolean).join(' · ');
+                    select.add(new Option(label,variant.id));
+                }
             }
+            fillOptions();
             select.value = currentProduct.variantId;
             select.addEventListener('change',()=>{
                 currentProduct = getPurchaseItem({ productId:data.id,variantId:select.value });
@@ -1090,7 +1374,61 @@ async function initializeProductDetail() {
                 updateQuantityButtons();
                 offerCustom();
             });
-            picker.hidden = false;
+            const choices = document.querySelector('.detail-choices');
+            if (isYarn(data)) {
+                choices.querySelector('strong').textContent='Cỡ cuộn';
+                choices.querySelector('[data-choice-list]').setAttribute('aria-label','Cỡ cuộn');
+                select.addEventListener('change',()=>syncRollLinks(currentProduct));
+            }
+            const list = choices.querySelector('[data-choice-list]');
+            const sync = () => {
+                [...list.children].forEach((button, index) => {
+                    button.setAttribute('aria-pressed', String(index === select.selectedIndex));
+                });
+                choices.querySelector('[data-current-choice]').textContent = list.children[select.selectedIndex]?.textContent ?? '';
+            };
+            function fillButtons() {
+                list.replaceChildren();
+                variants.forEach((variant, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    const uniqueColor = variant.color && data.variants.filter(v => v.color === variant.color).length === 1;
+                    button.textContent = isYarn(data) ? yarnRollGrams(variant.id)+' g' : uniqueColor ? variant.color : [variant.name, variant.size, variant.color].filter(Boolean).join(' · ') || variant.id;
+                    if (!variant.stockQuantity) button.textContent += ' · Hết hàng';
+                    button.onclick = () => {
+                        if (select.selectedIndex === index) return;
+                        select.selectedIndex = index;
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                    };
+                    list.append(button);
+                });
+            }
+            fillButtons();
+            select.addEventListener('change', sync);
+            if (isYarn(data)) {
+                document.querySelector('.yarn-colors').addEventListener('click', event => {
+                    const link = event.target.closest('a[data-id]');
+                    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (link.dataset.id === data.id) return;
+                    const next = liveCatalog.find(item => item.id === link.dataset.id);
+                    const rolls = retailVariants(next);
+                    const grams = yarnRollGrams(currentProduct.variantId);
+                    const roll = rolls.find(v => yarnRollGrams(v.id) === grams) ?? rolls.find(v => v.stockQuantity) ?? rolls[0];
+                    data = next;
+                    variants = rolls;
+                    fillOptions();
+                    fillButtons();
+                    select.value = roll.id;
+                    select.dispatchEvent(new Event('change', { bubbles:true }));
+                    showRelatedProducts(liveCatalog, currentProduct);
+                    recordProductView(currentProduct.id);
+                    renderRecentlyViewed(liveCatalog, currentProduct.id);
+                    if (!sampleMode) showProductReviewLink(currentProduct.id);
+                });
+            }
+            sync();
+            choices.hidden = false;
         }
         offerCustom();
 
@@ -1131,7 +1469,7 @@ async function initializeProductDetail() {
 
     renderProduct(currentProduct);
     const purchaseHash = currentUrl.hash;
-    initializeDiyPurchase(currentProduct, purchaseHash === '#diy-materials-form' ? 'materials' : 'finished');
+    if (!isYarn(currentProduct) && !isGiftPackaging(currentProduct) && !['dung-cu','phu-lieu'].includes(currentProduct.category)) initializeDiyPurchase(currentProduct, purchaseHash === '#diy-materials-form' ? 'materials' : 'finished');
     showRelatedProducts(liveCatalog, currentProduct);
     recordProductView(currentProduct.id);
     renderRecentlyViewed(liveCatalog, currentProduct.id);
@@ -1143,6 +1481,7 @@ async function initializeProductDetail() {
     // --------------------------------------------------
 
     initializeQuantityControls();
+    animateProductPage();
 
 
     // --------------------------------------------------
