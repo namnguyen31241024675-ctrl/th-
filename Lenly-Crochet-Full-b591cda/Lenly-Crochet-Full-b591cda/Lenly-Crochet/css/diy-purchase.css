@@ -1,0 +1,117 @@
+.diy-purchase-options {
+    margin-bottom: 1.1rem;
+}
+
+.diy-purchase-options h2,
+.diy-materials h3 {
+    margin: 0 0 .55rem;
+    font-size: 1.1rem;
+}
+
+.diy-purchase-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.diy-purchase-buttons button {
+    flex: 1 1 8rem;
+    min-height: 44px;
+    padding: .55rem .7rem;
+    border: 1px solid var(--rose, #884255);
+    border-radius: .65rem;
+    background: #fff;
+    color: #743449;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.diy-purchase-buttons button[aria-pressed="true"] {
+    background: #884255;
+    color: #fff;
+}
+
+.diy-purchase-buttons button:focus-visible,
+.diy-material-option input:focus-visible {
+    outline: 2px solid #884255;
+    outline-offset: 3px;
+}
+
+.diy-materials > p {
+    margin: 0 0 .85rem;
+}
+
+.diy-color {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .85rem;
+}
+
+.diy-color select {
+    min-height: 44px;
+    padding: .35rem .6rem;
+    border: 1px solid #dfc8c0;
+    border-radius: .5rem;
+    background: #fff;
+    font: inherit;
+}
+
+.diy-materials fieldset {
+    min-width: 0;
+    margin: 0 0 .85rem;
+    padding: .2rem .65rem;
+    border: 1px solid #dfc8c0;
+    border-radius: .65rem;
+}
+
+.diy-materials legend {
+    padding: 0 .25rem;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.diy-material-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .55rem;
+    align-items: center;
+    min-height: 44px;
+    padding: .45rem .05rem;
+}
+
+.diy-material-option + .diy-material-option {
+    border-top: 1px solid #eee0d9;
+}
+
+.diy-material-option input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: #884255;
+}
+
+.diy-material-option small {
+    display: block;
+    color: #5c5352;
+}
+
+.diy-material-price {
+    white-space: nowrap;
+    font-size: .88rem;
+}
+
+.diy-materials-total {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    font-weight: 700;
+}
+
+.diy-cart-link {
+    display: inline-block;
+    margin: .4rem 0 .7rem;
+    text-decoration: underline;
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý Lenly | Lenly</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/order-flow.css">
+  <link rel="stylesheet" href="../css/admin-m4.css">
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a href="../admin-m4.html" class="admin-brand">
+        <img src="../images/favicon.svg" alt="" width="36" height="36">
+        <span>Quản lý Lenly</span>
+      </a>
+      <div class="admin-header-actions">
+        <a href="../index.html" class="admin-store-link">Xem cửa hàng <span aria-hidden="true">↗</span></a>
+        <button type="button" class="admin-signout" data-admin-signout hidden>Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="container admin-page">
+    <p data-message role="status" class="order-message"></p>
+    <section data-admin-login class="order-panel admin-login" hidden></section>
+    <div data-admin-layout class="admin-layout" hidden>
+      <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-expanded="false"
+              aria-controls="admin-menu">Mục quản lý</button>
+      <nav id="admin-menu" data-admin-sections class="admin-menu" aria-label="Khu vực quản lý"></nav>
+      <section data-admin-work class="admin-content" aria-labelledby="admin-section-title"></section>
+    </div>
+  </main>
+  <script type="module" src="../js/admin-m4.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+-- Danh mục xem thử đã được duyệt. Các thành phẩm và vật tư hiện có giữ tồn riêng.
+INSERT INTO products (id, category_id, name, description, image, material, display_order) VALUES
+('KC-003', 'moc-khoa', 'Móc khóa dâu tây len', 'Quả dâu len nhỏ để treo chìa khóa, túi hoặc balo.', 'images/logo.png', 'Milk Cotton, bông nhồi, khoen kim loại', 9),
+('KC-004', 'moc-khoa', 'Móc khóa ếch len', 'Chú ếch len dáng tròn với mặt thêu và khoen có xích.', 'images/logo.png', 'Milk Cotton, bông nhồi, chỉ thêu, khoen kim loại', 10),
+('TL-003', 'thu-len', 'Thú len vịt vàng', 'Vịt len vàng dáng tròn với mỏ cam và mắt thêu.', 'images/logo.png', 'Milk Cotton, bông nhồi, chỉ thêu', 11),
+('TL-004', 'thu-len', 'Thú len bạch tuộc mini', 'Bạch tuộc len nhỏ màu tím nhạt dùng để trang trí bàn hoặc làm quà.', 'images/logo.png', 'Milk Cotton, bông nhồi, chỉ thêu', 12),
+('HL-003', 'hoa-len', 'Hoa hướng dương len', 'Một cành hướng dương len, có thể cắm riêng hoặc phối bó.', 'images/logo.png', 'Milk Cotton, cành kẽm bọc sẵn', 13),
+('HL-004', 'hoa-len', 'Cành oải hương len', 'Cành hoa tím dáng thanh để cắm lọ hoặc phối với các bông lớn.', 'images/logo.png', 'Milk Cotton, cành kẽm bọc sẵn', 14),
+('PK-003', 'phu-kien', 'Túi rút len mini', 'Túi dây rút đựng tai nghe và các món nhỏ.', 'images/logo.png', 'Milk Cotton', 15),
+('VT-008', 'len-soi', 'Len Milk Cotton nâu nhạt', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 28),
+('VT-009', 'len-soi', 'Len Milk Cotton trắng', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 29),
+('VT-010', 'len-soi', 'Len Milk Cotton vàng nhạt', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 30),
+('VT-011', 'len-soi', 'Len Milk Cotton xanh lá', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 31),
+('VT-012', 'len-soi', 'Len Milk Cotton tím nhạt', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 32),
+('VT-013', 'len-soi', 'Len Milk Cotton đỏ dâu', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 33),
+('VT-014', 'len-soi', 'Len Milk Cotton cam', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 34),
+('VT-015', 'len-soi', 'Len Milk Cotton vàng nghệ', 'Len bán theo phần 5 g.', 'images/logo.png', 'Milk Cotton', 35),
+('VT-016', 'phu-lieu', 'Khoen móc khóa kèm xích', 'Khoen và xích để ráp móc khóa len.', 'images/logo.png', 'Kim loại', 36),
+('VT-017', 'phu-lieu', 'Cành kẽm bọc sẵn', 'Cành đã bọc dùng để ráp hoa len.', 'images/logo.png', 'Kẽm bọc', 37),
+('VT-018', 'phu-lieu', 'Giấy gói bó hoa', 'Giấy dùng để gói bó hoa len.', 'images/logo.png', 'Giấy', 38),
+('VT-019', 'phu-lieu', 'Ruy băng thắt nơ', 'Đoạn ruy băng dùng thắt nơ cho bó hoa.', 'images/logo.png', 'Ruy băng', 39),
+('VT-020', 'phu-lieu', 'Thun làm scrunchie', 'Vòng thun để móc viền scrunchie.', 'images/logo.png', 'Thun', 40),
+('VT-021', 'phu-lieu', 'Phôi kẹp tóc có lỗ khâu', 'Phôi có lỗ để khâu hoa len lên kẹp.', 'images/logo.png', 'Kim loại', 41)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO product_variants (id, product_id, name, color, size, price, stock_quantity) VALUES
+('KC-003-DEFAULT', 'KC-003', 'Mặc định', 'Đỏ dâu, xanh lá, trắng', '', 39000, 16),
+('KC-004-DEFAULT', 'KC-004', 'Mặc định', 'Xanh lá phối kem', '', 45000, 14),
+('TL-003-DEFAULT', 'TL-003', 'Mặc định', 'Vàng nhạt phối cam', '', 99000, 12),
+('TL-004-DEFAULT', 'TL-004', 'Mặc định', 'Tím nhạt phối kem', '', 79000, 12),
+('HL-003-DEFAULT', 'HL-003', 'Mặc định', 'Vàng nghệ, nâu nhạt, xanh lá', '', 49000, 14),
+('HL-004-DEFAULT', 'HL-004', 'Mặc định', 'Tím nhạt phối xanh lá', '', 35000, 14),
+('PK-003-DEFAULT', 'PK-003', 'Mặc định', 'Kem phối tím nhạt', '', 79000, 10),
+('VT-008-DEFAULT', 'VT-008', 'Phần 5 g', 'Nâu nhạt', '', 2000, 100),
+('VT-009-DEFAULT', 'VT-009', 'Phần 5 g', 'Trắng', '', 2000, 100),
+('VT-010-DEFAULT', 'VT-010', 'Phần 5 g', 'Vàng nhạt', '', 2000, 150),
+('VT-011-DEFAULT', 'VT-011', 'Phần 5 g', 'Xanh lá', '', 2000, 160),
+('VT-012-DEFAULT', 'VT-012', 'Phần 5 g', 'Tím nhạt', '', 2000, 100),
+('VT-013-DEFAULT', 'VT-013', 'Phần 5 g', 'Đỏ dâu', '', 2000, 75),
+('VT-014-DEFAULT', 'VT-014', 'Phần 5 g', 'Cam', '', 2000, 60),
+('VT-015-DEFAULT', 'VT-015', 'Phần 5 g', 'Vàng nghệ', '', 2000, 75),
+('VT-016-DEFAULT', 'VT-016', 'Bộ', '', '', 4000, 75),
+('VT-017-DEFAULT', 'VT-017', 'Cành 30 cm', '', '', 4000, 75),
+('VT-018-DEFAULT', 'VT-018', 'Tờ', '', '', 5000, 30),
+('VT-019-DEFAULT', 'VT-019', 'Đoạn 50 cm', '', '', 3000, 35),
+('VT-020-DEFAULT', 'VT-020', 'Vòng', '', '', 3000, 35),
+('VT-021-DEFAULT', 'VT-021', 'Kẹp 5 cm', '', '', 4000, 40)
+ON CONFLICT (id) DO NOTHING;

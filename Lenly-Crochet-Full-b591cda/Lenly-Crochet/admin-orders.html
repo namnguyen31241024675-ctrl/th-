@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Quản lý đơn COD | Lenly</title>
+  <link rel="icon" href="./images/favicon.svg">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/order-flow.css">
+</head>
+<body data-order-page="admin">
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <header class="order-header">
+    <div class="container order-header-inner">
+      <a href="./index.html" class="order-brand">Lenly Crochet</a>
+      <nav aria-label="Điều hướng mua hàng" class="order-links">
+        <a href="./products.html">Sản phẩm</a>
+        <a href="./cart.html">Giỏ hàng</a>
+        <a href="./track-order.html">Tra cứu đơn</a>
+        <a href="./admin-m4.html">Quản lý Lenly</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container order-page">
+    <h1>Quản lý đơn COD</h1>
+    <p data-message role="status" class="order-message"></p>
+    <form data-admin-login class="order-panel order-narrow" hidden>
+      <div class="order-fields">
+        <label>Mật khẩu quản trị<input name="password" type="password" required autocomplete="current-password" maxlength="256"></label>
+      </div>
+      <button type="submit" class="button button-primary">Đăng nhập quản trị</button>
+    </form>
+    <section data-admin-section class="order-panel" hidden>
+      <div class="order-panel-header">
+        <h2>Đơn mua sẵn</h2>
+        <button type="button" data-logout class="button button-secondary">Đăng xuất</button>
+      </div>
+      <div data-admin-list class="order-lines"></div>
+    </section>
+    <section data-admin-detail class="order-panel" hidden>
+      <h2>Chi tiết đơn</h2>
+      <div data-result-content></div>
+      <button type="button" data-confirm-order class="button button-primary" hidden>Xác nhận đơn</button>
+    </section>
+  </main>
+  <script type="module" src="./js/order-flow.js"></script>
+</body>
+</html>

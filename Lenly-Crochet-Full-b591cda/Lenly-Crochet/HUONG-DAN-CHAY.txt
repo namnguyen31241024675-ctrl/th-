@@ -1,0 +1,32 @@
+﻿LENLY CROCHET - GÓI CHẠY ĐẦY ĐỦ
+Mã nguồn: nhánh main, commit b591cda.
+
+CHẠY LENLY TRÊN WINDOWS
+1. Giải nén hết ZIP. Cài Node.js 24 và PostgreSQL nếu máy chưa có.
+2. Bấm đúp CHAY-LENLY.cmd. Lần đầu cần Internet để npm cài thư viện.
+3. Trình duyệt sẽ mở trang Sản phẩm. Có thể copy địa chỉ in trong cửa sổ chạy.
+   Giữ cửa sổ đó mở khi dùng web. Nhấn Ctrl+C để tắt.
+4. Đăng ký tài khoản thử mới trên trang để thử đăng nhập và đặt hàng.
+   Để thử Admin, mở link quản trị in trong cửa sổ chạy và dùng mật khẩu của phiên.
+   Chế độ demo không sử dụng cổng thanh toán thật.
+
+File chạy tự tạo PostgreSQL demo riêng trong %LOCALAPPDATA%\LenlyDemo\b591cda,
+nạp đủ 18 file SQL. Có sẵn 15 thành phẩm, 18 mục vật tư và 3 bộ quà mẫu.
+Những thay đổi khi chạy demo được lưu trong database riêng này. Không có tài
+khoản, đơn hàng cá nhân hay chuỗi kết nối Neon trong ZIP.
+
+Nếu PostgreSQL cài ở đường dẫn khác, đặt biến LENLY_POSTGRES_BIN trỏ tới thư
+mục bin chứa initdb.exe, pg_ctl.exe, psql.exe và createdb.exe rồi chạy lại.
+
+Nếu muốn chạy bằng PostgreSQL có sẵn: tạo một database trống tên lenly_m4_review.
+Trong backend, tạo .env từ .env.example, sửa các biến PG* cho database này.
+Tại thư mục backend chạy lần lượt:
+  npm.cmd ci
+  node scripts/init-m4-review.js --catalog-diy
+  npm.cmd start
+Mở http://127.0.0.1:3000/products.html nếu giữ PORT=3000.
+
+XEM NHANH TRÊN WEB
+https://ptudtmdt-st5-nhom7.github.io/crochet-handmade-ecommerce/
+Link .io dùng dữ liệu mẫu để xem giao diện. Để đăng ký, đăng nhập và đặt hàng,
+hãy mở đúng địa chỉ do backend in ra.

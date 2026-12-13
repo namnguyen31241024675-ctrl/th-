@@ -1,0 +1,348 @@
+/* Header dùng chung. position: sticky giữ thanh điều hướng ở đầu màn hình khi cuộn. */
+.home-header.site-header {
+  --header-cream: #fff4ef;
+  --header-ink: #552337;
+  background: rgba(255, 249, 245, .62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(85, 35, 55, .14);
+  color: var(--header-ink);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+/* CSS Grid chia header thành logo, menu, ô tìm và nhóm tài khoản/giỏ hàng. */
+.home-header .header-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(155px, 265px) auto;
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+}
+
+.home-header .site-brand {
+  justify-self: start;
+  color: var(--header-ink);
+  text-decoration: none;
+}
+
+.home-header .site-brand img {
+  width: 46px;
+  height: 48px;
+  object-fit: contain;
+  padding: 4px;
+  background: transparent;
+  border-radius: 12px;
+}
+
+.home-header .site-nav { justify-content: flex-start; gap: 4px clamp(10px, 1.8vw, 26px); text-align: left; }
+.home-header .site-nav > a,
+.home-header .site-nav .product-menu-link {
+  color: var(--header-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.home-header .site-nav > a[aria-current="page"],
+.home-header .site-nav .product-menu:has(.product-menu-toggle[aria-expanded="true"]) {
+  color: var(--header-ink);
+  border-bottom-color: transparent;
+}
+
+@media (hover: hover) {
+  .home-header .site-nav > a:hover,
+  .home-header .site-nav .product-menu:hover,
+  .home-header .site-nav .product-menu:hover:has(.product-menu-toggle[aria-expanded="true"]) {
+    border-bottom-color: #9b4b66;
+  }
+}
+
+.home-header .product-menu-toggle::after,
+.home-header .product-menu-branch-toggle::after {
+  visibility: hidden;
+}
+
+.home-header .product-menu .product-menu-panel a {
+  justify-content: flex-start;
+  text-align: left;
+}
+.home-header .product-menu-toggle { color: var(--header-ink); }
+.home-header .product-menu-panel { color: var(--header-ink); }
+.home-header .product-menu-panel a { color: var(--header-ink); }
+
+.home-header .header-actions {
+  justify-self: end;
+  gap: 14px;
+}
+.home-header .account-shortcut,
+.home-header .header-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 999px;
+  color: var(--header-ink);
+}
+
+.home-header .account-shortcut {
+  padding: 0;
+  width: 44px;
+  min-width: 44px;
+  border: 1px solid #55233730;
+  background: #5523370c;
+}
+.home-header .account-shortcut:hover { background: #f6dce6; }
+.home-header .account-shortcut-icon {
+  position: relative;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+}
+.home-header .account-shortcut-icon::before,
+.home-header .account-shortcut-icon::after {
+  position: absolute;
+  left: 50%;
+  box-sizing: border-box;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.home-header .account-shortcut-icon::before {
+  top: 0;
+  width: 9px;
+  height: 9px;
+}
+.home-header .account-shortcut-icon::after {
+  bottom: 0;
+  width: 20px;
+  height: 11px;
+}
+
+.home-header .header-cart {
+  width: auto;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 1px solid #c48fa3;
+  background: #f5dbe4;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home-header .header-cart:hover { background: #efc6d5; }
+.home-header .header-cart svg { width: 19px; height: 19px; }
+.home-header .cart-badge {
+  position: static;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  border: 0;
+  background: var(--header-ink);
+  color: #fff4ef;
+  line-height: 20px;
+}
+
+/* Ô tìm giữ ID site-search trong HTML vì JavaScript dùng ID đó để đọc từ khóa. */
+.home-header .home-header-search {
+  min-width: 0;
+  width: 100%;
+}
+
+.home-header .search-control {
+  align-items: center;
+  max-width: none;
+  border: 1px solid #55233730;
+  border-radius: 999px;
+  background: #5523370c;
+}
+
+.home-header .search-control:focus-within {
+  border-color: #9b4b66;
+  box-shadow: 0 0 0 2px #9b4b6622;
+}
+
+.home-header .search-control button,
+.home-header .search-control input {
+  min-height: 42px;
+  background: transparent;
+  color: var(--header-ink);
+  border: 0;
+  border-radius: 999px;
+}
+
+.home-header .search-control button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.home-header .search-control button:disabled { cursor: default; }
+.home-header .search-control button:not(:disabled):hover { background: #55233714; }
+.home-header .search-control button svg { width: 18px; height: 18px; }
+.home-header .search-control input { font: inherit; font-size: 14px; padding: 0 12px 0 0; }
+.home-header .search-control input:focus-visible { outline: none; }
+
+/* Khi màn hình hẹp, chuyển menu xuống hàng riêng. Từ 560px, ô tìm xuống thêm một hàng. */
+@media (max-width: 1050px) {
+  .home-header .header-top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; }
+  .home-header .site-brand { grid-column: 1; grid-row: 1; }
+  .home-header .home-header-search { grid-column: 2; grid-row: 1; justify-self: end; max-width: 300px; }
+  .home-header .header-actions { grid-column: 3; grid-row: 1; gap: 12px; }
+  .home-header .site-nav { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .home-header .home-header-search { grid-column: 1 / -1; grid-row: 3; max-width: none; }
+  .home-header .header-top { padding-inline: min(4vw, 12px); }
+  .home-header .site-brand img { width: 42px; height: 44px; }
+  .home-header .site-nav { gap: 2px 13px; }
+  .home-header .site-nav > a,
+  .home-header .site-nav .product-menu-link { font-size: 13px; }
+  .home-header .header-actions { gap: 5px; }
+}
+
+/* product-menu.js mở hoặc đóng danh mục bằng hidden, cập nhật aria-expanded và chọn hướng menu con. */
+.home-header .product-menu {
+  --menu-width: min(12.75rem, calc(100vw - 16px));
+  --menu-highlight: #f7e8ee;
+}
+.home-header .product-menu-panel,
+.home-header .product-menu-panel:is([data-submenu-side="right"], [data-submenu-side="left"]) .product-menu-links {
+  box-sizing: border-box;
+  inline-size: var(--menu-width);
+  padding: 5px;
+  border: 1px solid #e4cfd6;
+  border-block-start: 2px solid #9b4b66;
+  border-radius: 0 0 10px 10px;
+  background: #fffdfc;
+  box-shadow: 0 8px 20px #55233719;
+}
+
+.home-header .product-menu-panel li + li { border-block-start: 0; }
+.home-header .product-menu-branch-row { border-radius: 6px; }
+
+.home-header .product-menu .product-menu-panel a {
+  min-height: 37px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.home-header .product-menu-branch-row > a { font-weight: 600; }
+
+.home-header .product-menu .product-menu-panel a:hover,
+.home-header .product-menu .product-menu-panel a:focus-visible,
+.home-header .product-menu .product-menu-panel a[aria-current="page"],
+.home-header .product-menu-branch-row:hover,
+.home-header .product-menu-branch-row:has([aria-expanded="true"]) {
+  color: var(--header-ink);
+  background: var(--menu-highlight);
+}
+
+.home-header .product-menu-branch-toggle.product-menu-branch-caret {
+  flex-basis: 36px;
+  inline-size: 36px;
+  min-height: 37px;
+}
+.home-header .product-menu-panel[data-submenu-side="right"] .product-menu-links {
+  inset-block-start: 0;
+  inset-inline-start: calc(100% + 4px);
+}
+.home-header .product-menu-panel[data-submenu-side="left"] .product-menu-links {
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + 4px);
+}
+.home-header .product-menu-panel[data-submenu-side="inline"] .product-menu-links {
+  margin-inline-start: 9px;
+  background: #fffaf8;
+  border-block-start: 0;
+}
+.home-header .product-menu-panel[data-submenu-side="inline"] .product-menu-links a {
+  padding-inline-start: 12px;
+}
+
+@media (pointer: coarse) {
+  .home-header .product-menu .product-menu-panel a,
+  .home-header .product-menu-branch-toggle.product-menu-branch-caret { min-height: 44px; }
+  .home-header .product-menu-branch-toggle.product-menu-branch-caret { flex-basis: 44px; inline-size: 44px; }
+}
+
+.home-header .site-nav > a,
+.home-header .site-nav > a[aria-current="page"],
+.home-header .site-nav .product-menu-link {
+  font-weight: 400;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-header .site-nav .product-menu-toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    min-width: 0;
+    width: 10px;
+  }
+}
+
+/* Chỉ chạy chuyển động mở menu khi thiết bị không yêu cầu giảm chuyển động. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lenly-menu-open {
+    from { opacity: .18; translate: 0 -10px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes lenly-submenu-open {
+    from { opacity: .2; translate: var(--lenly-menu-from-x, 0) var(--lenly-menu-from-y, -7px); }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  .home-header .product-menu-panel:not([hidden]) {
+    animation: lenly-menu-open 260ms cubic-bezier(.2, .78, .28, 1);
+  }
+  .home-header .product-menu-links:not([hidden]) {
+    animation: lenly-submenu-open 250ms cubic-bezier(.2, .78, .28, 1);
+  }
+  .home-header [data-submenu-side="right"] .product-menu-links {
+    --lenly-menu-from-x: -12px;
+    --lenly-menu-from-y: 0px;
+  }
+  .home-header [data-submenu-side="left"] .product-menu-links {
+    --lenly-menu-from-x: 12px;
+    --lenly-menu-from-y: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .home-header .site-nav > a,
+  .home-header .site-nav .product-menu-link {
+    position: relative;
+    transition: color 180ms ease;
+  }
+  .home-header .site-nav > a:hover,
+  .home-header .site-nav .product-menu:hover,
+  .home-header .site-nav .product-menu:hover:has(.product-menu-toggle[aria-expanded="true"]) {
+    border-bottom-color: transparent;
+  }
+  .home-header .site-nav > a::after,
+  .home-header .site-nav .product-menu-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 2px;
+    border-radius: 99px;
+    background: #9b4b66;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 250ms cubic-bezier(.2, .78, .28, 1);
+    pointer-events: none;
+  }
+  .home-header .site-nav > a:hover::after,
+  .home-header .site-nav .product-menu:hover .product-menu-link::after { scale: 1 1; }
+  .home-header .product-menu-branch-row,
+  .home-header .product-menu-panel a { transition: background-color 180ms ease, color 180ms ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-header .site-nav a { transition: none; }
+}

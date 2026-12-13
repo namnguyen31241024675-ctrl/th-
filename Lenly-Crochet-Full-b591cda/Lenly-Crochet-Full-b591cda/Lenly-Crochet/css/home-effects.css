@@ -1,0 +1,68 @@
+/* CSS quy định tốc độ và khoảng dịch chuyển. JavaScript chỉ bật is-entering hoặc is-revealed. */
+/* animation-delay làm các thẻ hiện lần lượt; prefers-reduced-motion tôn trọng cài đặt của thiết bị. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lenly-reveal {
+    from { opacity: 0; translate: 0 56px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes lenly-hero-photo {
+    from { opacity: 0; translate: 52px 18px; scale: .94; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  .lenly-hero.is-entering .hero-copy > :is(.eyebrow, h1, p, .hero-actions) {
+    animation: lenly-reveal 810ms cubic-bezier(.2, .68, .27, 1) backwards;
+  }
+  .lenly-hero.is-entering .eyebrow { animation-delay: 165ms; }
+  .lenly-hero.is-entering h1 { animation-delay: 390ms; }
+  .lenly-hero.is-entering .hero-copy > p:not(.eyebrow) { animation-delay: 625ms; }
+  .lenly-hero.is-entering .hero-actions { animation-delay: 890ms; }
+  .lenly-hero.is-entering .hero-image {
+    animation: lenly-hero-photo 1010ms cubic-bezier(.2, .68, .27, 1) 520ms backwards;
+  }
+
+  .lenly-storefront .is-revealed {
+    animation: lenly-reveal 800ms cubic-bezier(.2, .68, .27, 1) backwards;
+  }
+  .lenly-storefront :is(.home-category-grid, .home-product-grid) > .is-revealed:nth-child(4n+2) { animation-delay: 150ms; }
+  .lenly-storefront :is(.home-category-grid, .home-product-grid) > .is-revealed:nth-child(4n+3) { animation-delay: 300ms; }
+  .lenly-storefront :is(.home-category-grid, .home-product-grid) > .is-revealed:nth-child(4n) { animation-delay: 450ms; }
+
+  .lenly-storefront .lenly-hero:focus-within .hero-actions,
+  .lenly-storefront .is-revealed:focus-within { animation: none; }
+
+  @media (max-width: 699px) {
+    .lenly-storefront :is(.home-category-grid, .home-product-grid) > .is-revealed:nth-child(odd) { animation-delay: 0ms; }
+    .lenly-storefront :is(.home-category-grid, .home-product-grid) > .is-revealed:nth-child(even) { animation-delay: 150ms; }
+  }
+
+  .lenly-storefront :is(.home-category, .home-product-grid .product-card) {
+    transition: translate 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .lenly-storefront :is(.home-category, .home-product-grid .product-card, .lenly-story-panel) img {
+    transition: scale 240ms ease;
+  }
+  .lenly-storefront :is(.lenly-section-all, .lenly-gift-cta, .lenly-story-link) > span {
+    transition: translate 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .lenly-storefront :is(.home-category, .home-product-grid .product-card):hover {
+    translate: 0 -6px;
+  }
+  .lenly-storefront :is(.home-category, .home-product-grid .product-card):hover img {
+    scale: 1.07;
+  }
+  .lenly-storefront .lenly-story-panel:hover .lenly-story-photo { scale: 1.025; }
+  .lenly-storefront :is(.lenly-section-all, .lenly-gift-cta, .lenly-story-link):hover > span {
+    translate: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lenly-storefront :is(.home-category, .home-product-grid .product-card, a.button, .product-link, .lenly-gift-cta, .lenly-story-link, .lenly-section-all) {
+    transition: none;
+  }
+}

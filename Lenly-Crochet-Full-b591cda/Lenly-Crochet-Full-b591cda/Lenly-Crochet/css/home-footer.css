@@ -1,0 +1,73 @@
+/* Footer dùng chung. HTML giữ nội dung và liên kết; CSS này đổi màu và số cột từ 4 về 2 hoặc 1. */
+body:has(> .home-header) > .site-footer {
+  --footer-bg: rgba(255, 249, 245, .62);
+  --footer-border: #c7beba;
+  --footer-text: #403936;
+  --footer-muted: #5e5451;
+  --footer-link: #554844;
+  --footer-hover: #8f4558;
+  border-block-start: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.site-footer .site-footer-inner {
+  grid-template-columns: 1.25fr 1fr .85fr 1.25fr;
+  gap: 28px clamp(20px, 4vw, 64px);
+  padding-block: 40px 34px;
+}
+
+.site-footer .site-footer-wordmark { margin-bottom: 10px; }
+.site-footer .site-footer-wordmark img { display: block; width: 72px; }
+.site-footer .site-footer-description { max-width: 28ch; margin-bottom: 0; }
+
+.site-footer h2 {
+  margin-bottom: 10px;
+  color: #2c2321;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.site-footer .site-footer-policy ul,
+.site-footer .site-footer-nav ul {
+  gap: 2px;
+}
+
+.site-footer .site-footer-policy li,
+.site-footer .site-footer-nav a {
+  min-height: 26px;
+  padding-block: 2px;
+}
+
+.site-footer address { gap: 6px; }
+.site-footer .site-footer-social { margin-top: 14px; }
+.site-footer a.site-footer-social-icon {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 7px;
+  color: #fff;
+  background: #38292c;
+  border-color: transparent;
+}
+.site-footer a.site-footer-social-icon:hover { background: var(--footer-hover); }
+.site-footer .site-footer-social-icon svg { width: 16px; height: 16px; }
+
+.site-footer .site-footer-bottom {
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 10px 0 13px;
+}
+.site-footer .site-footer-bottom .site-footer-note { font-size: 12px; }
+
+@media (max-width: 900px) {
+  .site-footer .site-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .site-footer .site-footer-inner > div { padding: 0; border: 0; }
+  .site-footer .site-footer-inner { padding-block: 28px 22px; }
+  .site-footer .site-footer-bottom { width: calc(100% - 32px); }
+}
+@media (max-width: 479px) {
+  .site-footer .site-footer-inner { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}

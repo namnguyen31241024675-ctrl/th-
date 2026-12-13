@@ -1,0 +1,531 @@
+/* Màu chủ đạo của trang chủ. Đổi biến tại đây để chỉnh màu nhất quán. */
+.lenly-storefront {
+  --lenly-plum: #542638;
+  --lenly-rose: #f4d0d8;
+  --lenly-paper: #fdfaf7;
+  --lenly-line: #e8d8d3;
+  color: #35262c;
+  background: var(--lenly-paper);
+}
+
+/* Banner chính tràn ngang. Container bên trong giữ lề; clamp() giới hạn cỡ chữ giữa màn hình nhỏ và lớn. */
+.lenly-storefront .lenly-hero {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 66% 74%, #a65471 0, transparent 54%),
+              linear-gradient(126deg, #4d2136, #773951);
+  color: #fff7f2;
+  overflow: hidden;
+}
+
+.lenly-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 42px);
+  min-height: min(900px, calc(100svh - 72px));
+  padding-block: clamp(40px, 6vw, 90px);
+}
+
+.lenly-hero .hero-copy {
+  position: relative;
+  z-index: 1;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.lenly-hero .hero-copy .eyebrow {
+  margin: 0 0 16px;
+  color: #ffdde6;
+  font-size: 14px;
+  letter-spacing: .06em;
+}
+
+.lenly-hero .hero-copy h1 {
+  color: #fff7f2;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: normal;
+}
+.lenly-hero .hero-copy h1 span { color: #f4d0d8; }
+.lenly-hero .hero-copy > p:not(.eyebrow) {
+  max-width: 50ch;
+  margin-top: 20px;
+  color: #ffedea;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.65;
+}
+
+.lenly-hero .hero-actions { gap: 10px; margin-top: 24px; }
+.lenly-hero .hero-actions .button { min-height: 44px; padding: 8px 16px; border-radius: 999px; font-size: 15px; }
+.lenly-hero .hero-actions .button-primary { background: #fff5ed; border-color: #fff5ed; color: var(--lenly-plum); }
+.lenly-hero .hero-actions .button-primary:hover { background: var(--lenly-rose); }
+.lenly-hero .hero-actions .button-secondary { background: transparent; border-color: #f4d0d89a; color: #fff7f2; }
+.lenly-hero .hero-actions .button-secondary:hover { background: #ffffff18; }
+
+.lenly-hero .hero-image {
+  position: relative;
+  width: 110%;
+  margin: 0 0 0 -3%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.lenly-hero .hero-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+  filter: drop-shadow(0 14px 24px #35102338);
+}
+.lenly-hero :is(a, button):focus-visible { outline-color: #ffe9bd; }
+
+@media (max-width: 760px) {
+  .lenly-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 26px;
+    padding-block: 36px 22px;
+  }
+  .lenly-hero .hero-copy h1 { font-size: clamp(2.1rem, 8.05vw, 3.4rem); }
+  .lenly-hero .hero-image { width: min(100%, 520px); margin: 0 auto; }
+}
+
+.lenly-storefront .home-section { padding-block: clamp(26px, 4vw, 48px); }
+.lenly-storefront .home-section h2 { color: var(--lenly-plum); font-size: clamp(1.48rem, 2.8vw, 2.15rem); line-height: 1.2; }
+.lenly-storefront .home-category-grid,
+.lenly-storefront .home-product-grid { gap: clamp(10px, 1.5vw, 18px); }
+/* Dùng chung hàng tiêu đề và nút Xem tất cả cho danh mục và sản phẩm nổi bật. */
+.lenly-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lenly-storefront .lenly-section-heading h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.25vw, 1.8rem);
+  letter-spacing: -.015em;
+}
+
+.lenly-section-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 5px 4px 12px;
+  border-radius: 999px;
+  background: #542638;
+  color: #fff8f4;
+  font-size: 13px;
+  text-decoration: none;
+}
+.lenly-section-all span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff8f4;
+  color: #542638;
+}
+.lenly-section-all:hover { background: #733951; }
+
+/* Bốn danh mục dùng cùng một mẫu thẻ. Biến --category-color chỉ đổi màu của từng thẻ. */
+.lenly-storefront .lenly-categories .home-category {
+  --category-color: #f5dfeb;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 105px auto auto;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  min-height: 204px;
+  padding: 14px 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--category-color), #fffcf9 125%);
+  text-align: center;
+  text-decoration: none;
+}
+.lenly-storefront .lenly-categories .home-category:nth-child(2) { --category-color: #f8ebd1; }
+.lenly-storefront .lenly-categories .home-category:nth-child(3) { --category-color: #e4efdf; }
+.lenly-storefront .lenly-categories .home-category:nth-child(4) { --category-color: #ebe2f7; }
+
+.lenly-storefront .lenly-categories .home-category img {
+  display: block;
+  width: min(100%, 118px);
+  height: 105px;
+  margin: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse closest-side, #000 77%, transparent 100%);
+}
+
+.lenly-storefront .lenly-categories .home-category h3 {
+  margin: 0;
+  color: #38242d;
+  font-size: clamp(13px, 1.25vw, 16px);
+  line-height: 1.25;
+}
+.lenly-storefront .lenly-categories .home-category p {
+  max-width: 29ch;
+  margin: 0;
+  color: #604f58;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lenly-storefront .lenly-categories .home-category:hover {
+  border-color: #c093a4;
+  box-shadow: 0 5px 15px #54263818;
+}
+
+@media (max-width: 480px) {
+  .lenly-storefront .lenly-categories .home-category { grid-template-rows: 84px auto auto; min-height: 176px; }
+  .lenly-storefront .lenly-categories .home-category img { height: 84px; }
+}
+
+/* Chỉ định dạng thẻ ở trang chủ. home-promotions.js cập nhật giá và nội dung từ API. */
+.lenly-storefront .home-featured { background: #fff; }
+.lenly-storefront .home-product-grid .product-card {
+  padding: 10px clamp(7px, 1.2vw, 15px) 12px;
+  border: 1px solid #eee5e1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 14px #5426380b;
+  text-align: center;
+}
+
+.lenly-storefront .home-product-grid .product-card:hover,
+.lenly-storefront .home-product-grid .product-card:focus-within {
+  border-color: #d7b8c3;
+  box-shadow: 0 8px 24px #54263815;
+}
+
+.lenly-storefront .home-product-grid .product-image {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: transparent;
+}
+
+.lenly-storefront .home-product-grid .product-image img {
+  display: block;
+  width: min(100%, 168px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0;
+  mask-image: radial-gradient(ellipse closest-side, #000 84%, transparent 100%);
+}
+
+.lenly-storefront .home-product-grid .product-content {
+  align-items: center;
+  gap: 3px;
+  padding: 5px 0 0;
+}
+
+.lenly-storefront .home-product-grid .product-content h3 {
+  order: -1;
+  margin: 0;
+  color: #38242d;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.25;
+}
+
+.lenly-storefront .home-product-grid .product-code {
+  margin: 0;
+  color: #66535c;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+
+.lenly-storefront .home-product-grid .product-price {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 5px 0 3px;
+  color: #542638;
+  font-size: clamp(14px, 1.42vw, 18px);
+  line-height: 1.3;
+}
+
+.lenly-storefront .home-product-grid .price-promotion {
+  display: flex;
+  justify-content: center;
+  column-gap: 5px;
+  row-gap: 2px;
+}
+
+.lenly-storefront .home-product-grid .price-promotion :is(strong, del) {
+  white-space: nowrap;
+}
+
+.lenly-storefront .home-product-grid .price-promotion strong {
+  flex-basis: 100%;
+}
+
+.lenly-storefront .home-product-grid .price-promotion del {
+  font-size: 11px;
+}
+
+.lenly-storefront .home-product-grid .price-discount {
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: #f7e4ec;
+  font-size: 10px;
+}
+
+.lenly-storefront .home-product-grid .product-link {
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #f6edf1;
+  color: #542638;
+  font-size: clamp(11px, 1vw, 13px);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.lenly-storefront .home-product-grid .product-link:hover,
+.lenly-storefront .home-product-grid .product-link:focus-visible {
+  background: #542638;
+  color: #fff8f4;
+}
+
+/* Nền xanh dương đặt ở section ngoài để bao luôn ba bước hướng dẫn. */
+.lenly-storefront #qua-theo-ngan-sach {
+  margin-block: clamp(26px, 4vw, 48px);
+  padding-block: 0 clamp(16px, 2.5vw, 28px);
+  overflow: hidden;
+  border: 1px solid #e2e7ef;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 26% 78%, #fff9f4c9 0%, transparent 57%),
+              linear-gradient(155deg, #d8eaf6, #eaf0f8 60%, #edf2f8);
+}
+
+.lenly-storefront .home-gift-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-areas: "visual copy";
+  align-items: center;
+  gap: clamp(8px, 2.5vw, 32px) clamp(14px, 2vw, 30px);
+  padding: clamp(16px, 2.2vw, 27px) clamp(20px, 3.55vw, 48px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lenly-gift-intro {
+  grid-area: copy;
+  padding-block: 10px;
+}
+.lenly-storefront .lenly-gift-intro h2 {
+  max-width: 25ch;
+  margin: 0;
+  font-size: clamp(1.65rem, 3.15vw, 2.6rem);
+  text-wrap: pretty;
+}
+.lenly-gift-intro p {
+  max-width: 52ch;
+  margin: 12px 0 18px;
+  color: #574551;
+  font-size: clamp(15px, 1.45vw, 17px);
+  line-height: 1.55;
+}
+.lenly-gift-image {
+  grid-area: visual;
+  display: block;
+  width: min(104%, 575px);
+  height: auto;
+  justify-self: center;
+  object-fit: contain;
+}
+
+.lenly-gift-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px 4px 14px;
+  border-radius: 999px;
+  background: #542638;
+  color: #fff8f4;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lenly-gift-cta span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff8f4;
+  color: #542638;
+}
+.lenly-gift-cta:hover { background: #733951; }
+
+.lenly-gift-details { padding-inline: clamp(20px, 3.55vw, 48px); }
+.lenly-gift-details .home-steps {
+  gap: 14px clamp(15px, 2.5vw, 30px);
+  margin: 0;
+}
+.lenly-gift-details .home-steps li { min-width: 0; }
+.lenly-gift-details .step-number { width: 33px; height: 33px; margin-bottom: 8px; font-size: 12px; }
+.lenly-gift-details .home-steps h3 { margin: 0 0 4px; font-size: 16px; }
+.lenly-gift-details .home-steps p { font-size: 14px; line-height: 1.5; }
+
+@media (max-width: 680px) {
+  .lenly-storefront .home-gift-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "visual" "copy";
+    gap: 4px 0;
+  }
+  .lenly-gift-image { width: min(100%, 400px); }
+  .lenly-gift-intro { padding-block: 5px 14px; }
+  .lenly-gift-cta { font-size: 14px; }
+}
+
+/* Banner đặt làm dùng lại lưới của banner chọn quà, đảo hai vùng copy và visual trên máy tính. */
+.lenly-storefront .lenly-custom-section {
+  margin-block: clamp(26px, 4vw, 48px);
+  padding-block: 0 clamp(18px, 2.7vw, 32px);
+  overflow: hidden;
+  border: 1px solid #dbe7d6;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 76% 46%, #f7f9ef 0%, transparent 57%),
+              linear-gradient(155deg, #dcebd6, #e9f2e4 64%, #f5f8ef);
+}
+.lenly-storefront .lenly-custom-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+  grid-template-areas: "copy visual";
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lenly-storefront .lenly-custom-panel .lenly-gift-intro h2 {
+  color: #263f31;
+}
+.lenly-custom-panel .lenly-gift-intro p {
+  color: #3f5347;
+}
+.lenly-custom-panel .lenly-gift-cta { background: #294638; }
+.lenly-custom-panel .lenly-gift-cta:hover { background: #3b5e4b; }
+.lenly-custom-panel .lenly-gift-cta span { color: #294638; }
+
+@media (min-width: 681px) {
+  .lenly-gift-image.lenly-custom-image {
+    width: min(112%, 620px);
+    translate: -4% 0;
+  }
+}
+
+.lenly-custom-section .step-number {
+  border-color: #557464;
+  color: #294638;
+}
+@media (max-width: 680px) {
+  .lenly-storefront .lenly-custom-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "visual" "copy";
+  }
+}
+/* Khối giới thiệu Lenly. Ảnh phủ cột bên trái trên máy tính và xếp trên chữ ở màn hình nhỏ. */
+.lenly-story-panel {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  border: 1px solid #edd6d4;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f7e9e6, #fff8f4);
+}
+
+.lenly-story-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.lenly-story-copy {
+  align-self: center;
+  padding: clamp(24px, 4.4vw, 60px);
+}
+
+.lenly-story-copy .eyebrow {
+  margin: 0 0 8px;
+  color: #804359;
+  font-size: 12px;
+  letter-spacing: .1em;
+}
+
+.lenly-storefront .lenly-story-copy h2 {
+  max-width: 20ch;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+
+.lenly-story-copy p:not(.eyebrow) {
+  max-width: 57ch;
+  margin: 0 0 12px;
+  color: #514048;
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.65;
+}
+
+.lenly-story-link {
+  display: inline-flex;
+  min-height: 44px;
+  margin-top: 6px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 5px 4px 14px;
+  border-radius: 999px;
+  background: #542638;
+  color: #fff8f4;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lenly-story-link span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff8f4;
+  color: #542638;
+}
+.lenly-story-link:hover { background: #733951; }
+
+@media (max-width: 760px) {
+  .lenly-story-panel { grid-template-columns: minmax(0, 1fr); }
+  .lenly-story-photo { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+}
+
+@media (max-width: 600px) {
+  .lenly-storefront .home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
